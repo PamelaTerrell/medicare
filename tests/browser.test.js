@@ -181,6 +181,7 @@ test("public pages have unique static metadata, usable no-JS content, and correc
       const response = await page.goto(origin + path);
       assert.equal(response.status(), 200, path);
       assert.match(response.headers()["content-security-policy"], /frame-ancestors 'none'/);
+      assert.match(response.headers()["content-security-policy"], /connect-src 'none'/);
       await page.getByRole("main").getByRole("heading", { level: 1 }).first().waitFor();
       titles.add(await page.title());
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://www.medicarebeforeyouswitch.com${path}`);

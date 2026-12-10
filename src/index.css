@@ -904,8 +904,11 @@ body {
     display: none !important;
   }
 
-  .phone-safety-page {
+  body:has(.phone-safety-page) {
     page: phone-safety;
+  }
+
+  .phone-safety-page {
     padding: 0;
     background: white;
   }
