@@ -1,16 +1,55 @@
-# React + Vite
+# Medicare Before You Switch
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Medicare Before You Switch is an independent education and consumer-protection project published by Stabile USA. It helps people check an insurance solicitation, recover after sharing information, and compare Medicare coverage before changing it.
 
-Currently, two official plugins are available:
+## Develop and test
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Use Node 22.13 or later in an active LTS series and npm. Browser tests use an existing Google Chrome installation. Set `CHROME_PATH` to the executable if Chrome is installed somewhere other than its normal location.
 
-## React Compiler
+```sh
+npm ci
+npm run dev
+npm run lint
+npm run test:unit
+npm test
+npm audit
+npm audit --omit=dev
+```
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+`npm test` builds the site and runs the Node and Chromium tests. The browser suite exercises direct routes, static HTML, crawler files, coverage-year transitions, keyboard focus, responsive layouts, print, local checker behavior, and the practice and checklist journeys. The tests use synthetic data. `npm run build` writes the release to `dist/`, and `npm run preview` serves that build locally with the release security headers.
 
-## Expanding the ESLint configuration
+## How it works
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- `src/data/siteRoutes.js` pairs each public route with its page loader, title, and description. `scripts/prerender.js` uses the same React app to generate readable HTML for each route, `404.html`, `robots.txt`, and `sitemap.xml`.
+- The client loads the matched page, hydrates the generated HTML, and loads other routes on demand. Static links and safety instructions remain readable if scripts fail or are disabled.
+- `src/pages/CheckBeforeYouSwitch.jsx` applies the educational rules in `src/lib/checker.js` to text and optional sender information in memory. Its findings use predefined descriptions, questions, and resource links. Website checks compare the submitted address structure locally.
+- The switching checklist builds a printable discussion guide from optional topics. The practice tool uses three fictional examples and gives feedback for each choice. Results and choices live only in the open page.
+- `src/data/officialResources.js` contains reusable official contact details. The recovery guide and official resources directory send visitors directly to the appropriate organization.
+
+## Privacy and security
+
+The release has no analytics scripts, application API, data collection forms, cookies, or browser storage. Checker content and URLs stay in React state. It uses no remote lookups, and print results contain the general findings rather than what was pasted. External resource links are fixed. Stripe opens the existing voluntary support page directly.
+
+The checker explains patterns and offers independently verified next steps. It neither confirms an advertisement, sender, address, or plan nor determines eligibility. Link filtering and phrase matching have limits. Keep high-risk rules covered by both positive examples and benign or protective examples.
+
+`vercel.json` defines restrictive security headers, immutable caching for hashed assets, clean URLs, and the canonical host redirect. The public site’s checkout and account controls live outside this repository. The retired `GOOGLE_SAFE_BROWSING_API_KEY` can be removed from Vercel environment settings and a local `.env.local` by the owner. Revoke the old key in Google Cloud only after checking whether another project uses it. If Vercel Web Analytics is still enabled in project settings, the owner can disable the integration there.
+
+## Design choices for assistance
+
+Deterministic checks are a good fit for sensitive input and time-critical actions. The site can explain why a phrase deserves attention, repeat results in tests, and offer fixed instructions immediately. Curated retrieval is suitable for linking plain-language explanations to specific official references, especially where the question depends on a plan or state. A generative assistant could help visitors rephrase a question, but it would need a separate, source-grounded evaluation for privacy, outdated answers, false reassurance, and unsupported recommendations. This release uses local rules and fixed references.
+
+## Editorial and annual maintenance
+
+`src/data/medicareCosts.js` holds each verified coverage year, start and end dates, monetary amounts, units, limitations, source URLs, and source and verification dates. The homepage and Medicare costs page read the same records. The generated HTML names the published year and effective date. The browser identifies the visitor’s current coverage year and updates it at local midnight.
+
+1. Read the official CMS Parts A and B notice, final Part D rate announcement, and the applicable Medicare Advantage workbook or final bid guidance. Reconcile discrepancies with the final material before adding numbers.
+2. Add a verified annual record with explicit dates. Record an unavailable figure as `null` and show pending verification. Leave an unsupported year unverified until the supporting publications are available.
+3. Review the relevant editions of Medicare & You, current enrollment and marketing rules, and the official links used in the affected guide. Distinguish federal rules from state rules, plan terms, and individual eligibility.
+4. Run the annual-data suite and browser tests around the transition. Check that the homepage and costs page use the same values and that the static pages clearly identify year and effective dates.
+5. Update the last-reviewed date for content actually reviewed. Keep the publisher’s statement and citations visible. Use the program’s official destinations for cost, plan, enrollment, reporting, or coverage questions.
+
+## Release and operations
+
+The Vercel build command is `npm run build` and the output directory is `dist`. A preview or production release requires owner authorization. On a permitted preview, check direct navigation, the unknown-route response, the canonical redirect, security headers, mobile navigation, the one-page phone card, and external destinations. Check Google Search Console coverage after publication if a verified property is available. Submit a test payment only under separate authorization. A checkout link check requires only opening the public page.
+
+Prerendered content and local browser checks cover this repository. They cannot establish search indexing, field Core Web Vitals, every assistive-technology combination, or third-party account and log settings. A useful next step is moderated testing with seniors and caregivers. Printable guide distribution through libraries and senior centers could support the mission while keeping access free.
