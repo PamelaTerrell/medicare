@@ -899,7 +899,8 @@ body {
 
 @media print {
   .site-masthead,
-  .site-footer {
+  .site-footer,
+  .phone-card-actions {
     display: none !important;
   }
 

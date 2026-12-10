@@ -11,9 +11,11 @@ const navigation = [
 export function SiteHeader() {
   const { pathname } = useLocation();
   const menu = useRef(null);
+  const previousPath = useRef(pathname);
 
   useEffect(() => {
-    if (menu.current) menu.current.open = false;
+    if (previousPath.current !== pathname && menu.current) menu.current.open = false;
+    previousPath.current = pathname;
   }, [pathname]);
 
   function closeOnEscape(event) {

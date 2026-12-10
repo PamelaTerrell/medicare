@@ -159,7 +159,7 @@ test("the checklist and practice tool work as keyboard-accessible local journeys
     assert.equal(await page.getByRole("checkbox", { name: /i have medigap/i }).isChecked(), false);
     assert.equal(await heading.count(), 0);
 
-    await page.goto(origin + "/practice-a-suspicious-call");
+    await page.goto(origin + "/practice-a-suspicious-call", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: "An enrollment you did not request" }).press("Enter");
     await page.getByRole("button", { name: /give the code to find out/i }).press("Enter");
     const feedback = page.getByRole("heading", { name: "What you could do instead" });
@@ -236,8 +236,12 @@ test("public pages reflow at mobile, tablet, and desktop widths and the safety c
     const card = page.getByRole("main");
     assert.match(await card.innerText(), /1-800-633-4227/);
     assert.match(await card.innerText(), /1-877-808-2468/);
-    const pdf = await page.pdf({ format: "Letter", preferCSSPageSize: true });
-    assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length, 1);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(await page.locator(".phone-card-actions").isVisible(), false);
+      const pdf = await page.pdf({ format: "Letter", preferCSSPageSize: true });
+      assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page\b/g)?.length, 1, `Print preview from ${width}px`);
+    }
     assert.deepEqual(browserErrors, []);
   } finally {
     await page.close();
@@ -247,7 +251,7 @@ test("public pages reflow at mobile, tablet, and desktop widths and the safety c
 test("mobile menu, skip link, and cross-page anchors work from the keyboard", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   try {
-    await page.goto(origin + "/");
+    await page.goto(origin + "/", { waitUntil: "networkidle" });
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "Skip to main content");
     await page.keyboard.press("Enter");
