@@ -1,3 +1,4 @@
+import { useInteractiveReady } from "../lib/useInteractiveReady.js";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -38,6 +39,7 @@ const scenarios = [
 ];
 
 export default function SuspiciousCallPractice() {
+  const isReady = useInteractiveReady();
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [choiceIndex, setChoiceIndex] = useState(null);
   const headingRef = useRef(null);
@@ -69,6 +71,7 @@ export default function SuspiciousCallPractice() {
               <button
                 key={id}
                 type="button"
+                disabled={!isReady}
                 aria-current={index === scenarioIndex ? "step" : undefined}
                 onClick={() => selectScenario(index)}
                 className={`action-link ${index === scenarioIndex ? "action-link--primary" : "action-link--secondary"}`}
@@ -88,6 +91,7 @@ export default function SuspiciousCallPractice() {
                 <li key={choice.text}>
                   <button
                     type="button"
+                    disabled={!isReady}
                     onClick={() => {
                       setChoiceIndex(index);
                       requestAnimationFrame(() => feedbackRef.current?.focus());

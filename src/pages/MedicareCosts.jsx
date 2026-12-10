@@ -139,13 +139,15 @@ export default function MedicareCosts() {
             people with disabilities who return to work.
           </p>
           <p className="mt-3 leading-relaxed text-[#35536a]">
-            Extra Help helps pay Part D costs. Medicaid, QMB, SLMB, QI, or Supplemental Security
-            Income can qualify a person automatically. Others can apply through Social Security.
+            Extra Help helps pay Part D costs. People with Medicare automatically qualify if they have
+            full Medicaid benefits, get state help paying Part B premiums through QMB, SLMB, or QI,
+            or receive Supplemental Security Income. Others can apply through Social Security.
             Check the agencies’ current standards. Dollar income limits for 2027 Medicare Savings Programs
             and Extra Help are pending verification here.
           </p>
           <ul className="mt-4 grid gap-3">
             <li><a className={resourceLink} href="https://www.medicare.gov/basics/costs/help/medicare-savings-programs">Medicare Savings Programs</a></li>
+            <li><a className={resourceLink} href="https://www.medicare.gov/basics/costs/help/drug-costs">Who qualifies for Extra Help</a></li>
             <li><a className={resourceLink} href="https://www.ssa.gov/medicare/part-d-extra-help">Social Security’s Extra Help information</a></li>
             <li><a className={resourceLink} href="https://www.cms.gov/files/document/cy2027-lis-resource-limits-memo-g-pdf.pdf">CMS’s 2027 Extra Help resources and cost-sharing memo (PDF)</a></li>
             <li><a className={resourceLink} href="https://www.medicare.gov/plan-compare/">Medicare Plan Finder for exact plan costs</a></li>

@@ -1,14 +1,16 @@
+import { useInteractiveReady } from "../lib/useInteractiveReady.js";
 import { Link } from "react-router-dom";
 import { officialResources } from "../data/officialResources.js";
 
 const contactSpaces = ["My trusted person", "My benefits office or SHIP counselor"];
 
 export default function PhoneSafetyCard() {
+  const isReady = useInteractiveReady();
   return (
     <main id="main-content" tabIndex={-1} className="phone-safety-page">
       <div className="layout-width phone-card-layout">
         <div className="phone-card-actions print:hidden">
-          <button type="button" onClick={() => window.print()} className="action-link action-link--primary">Print this card</button>
+          <button type="button" disabled={!isReady} onClick={() => window.print()} className="action-link action-link--primary">Print this card</button>
           <span>Keep it beside the phone.</span>
           <Link className="text-link" to="/practice-a-suspicious-call">Practice what to say</Link>
         </div>

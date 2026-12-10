@@ -1,3 +1,4 @@
+import { useInteractiveReady } from "../lib/useInteractiveReady.js";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -91,6 +92,7 @@ const additionalTopics = [
 ];
 
 export default function SwitchingChecklist() {
+  const isReady = useInteractiveReady();
   const [selected, setSelected] = useState([]);
   const [reviewed, setReviewed] = useState([]);
   const [showChecklist, setShowChecklist] = useState(false);
@@ -124,7 +126,7 @@ export default function SwitchingChecklist() {
           <p id="checklist-privacy" className="mt-3 leading-7 text-[#35556f]">
             Your choices stay in this tab. Bring the questions to someone you trust to help verify your coverage.
           </p>
-          <fieldset className="mt-5 grid gap-3 sm:grid-cols-2" aria-describedby="checklist-privacy">
+          <fieldset disabled={!isReady} className="mt-5 grid gap-3 sm:grid-cols-2" aria-describedby="checklist-privacy">
             <legend className="sr-only">Optional checklist topics</legend>
             {additionalTopics.map(({ id, option }) => (
               <label key={id} className="flex min-h-14 cursor-pointer gap-3 rounded-xl border border-[#c2d6e5] px-4 py-3 leading-7 has-checked:border-[#0f766e] has-checked:bg-[#ecfdf5]">
@@ -143,6 +145,7 @@ export default function SwitchingChecklist() {
           <button
             type="button"
             className="action-link action-link--primary mt-6"
+            disabled={!isReady}
             onClick={() => {
               setShowChecklist(true);
               requestAnimationFrame(() => checklistRef.current?.focus());

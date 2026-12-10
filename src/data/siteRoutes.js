@@ -1,4 +1,4 @@
-export const siteOrigin = "https://medicarebeforeyouswitch.com";
+export const siteOrigin = "https://www.medicarebeforeyouswitch.com";
 export const siteName = "Medicare Before You Switch";
 
 export const siteRoutes = {

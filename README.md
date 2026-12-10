@@ -32,7 +32,7 @@ The release has no analytics scripts, application API, data collection forms, co
 
 The checker explains patterns and offers independently verified next steps. It neither confirms an advertisement, sender, address, or plan nor determines eligibility. Link filtering and phrase matching have limits. Keep high-risk rules covered by both positive examples and benign or protective examples.
 
-`vercel.json` defines restrictive security headers, immutable caching for hashed assets, clean URLs, and the canonical host redirect. The public site’s checkout and account controls live outside this repository. The retired `GOOGLE_SAFE_BROWSING_API_KEY` can be removed from Vercel environment settings and a local `.env.local` by the owner. Revoke the old key in Google Cloud only after checking whether another project uses it. If Vercel Web Analytics is still enabled in project settings, the owner can disable the integration there.
+`vercel.json` defines restrictive security headers, immutable caching for hashed assets, and clean URLs. The existing Vercel domain redirect sends the bare domain to the canonical www hostname. The public site’s checkout and account controls live outside this repository. The retired `GOOGLE_SAFE_BROWSING_API_KEY` can be removed from Vercel environment settings and a local `.env.local` by the owner. Revoke the old key in Google Cloud only after checking whether another project uses it. If Vercel Web Analytics is still enabled in project settings, the owner can disable the integration there.
 
 ## Design choices for assistance
 

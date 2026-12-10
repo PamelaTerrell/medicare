@@ -183,8 +183,8 @@ test("public pages have unique static metadata, usable no-JS content, and correc
       assert.match(response.headers()["content-security-policy"], /frame-ancestors 'none'/);
       await page.getByRole("main").getByRole("heading", { level: 1 }).first().waitFor();
       titles.add(await page.title());
-      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://medicarebeforeyouswitch.com${path}`);
-      assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), "https://medicarebeforeyouswitch.com/share-card.png");
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"), `https://www.medicarebeforeyouswitch.com${path}`);
+      assert.equal(await page.locator('meta[property="og:image"]').getAttribute("content"), "https://www.medicarebeforeyouswitch.com/share-card.png");
       assert.equal(await page.locator('script[type="application/ld+json"]').count(), 1);
     }
     assert.equal(titles.size, Object.keys(siteRoutes).length);
@@ -201,7 +201,7 @@ test("public pages have unique static metadata, usable no-JS content, and correc
     assert.match(sitemap.headers()["content-type"], /xml/);
     assert.equal((await sitemap.text()).match(/<loc>/g).length, Object.keys(siteRoutes).length);
     const robots = await page.request.get(origin + "/robots.txt");
-    assert.match(await robots.text(), /Sitemap: https:\/\/medicarebeforeyouswitch.com\/sitemap.xml/);
+    assert.match(await robots.text(), /Sitemap: https:\/\/www\.medicarebeforeyouswitch.com\/sitemap.xml/);
     const image = await page.request.get(origin + "/share-card.png");
     assert.match(image.headers()["content-type"], /image\/png/);
     assert.equal((await page.request.post(origin + "/api/verify-site", { data: { website: "example.org" } })).status(), 404);
@@ -267,6 +267,28 @@ test("mobile menu, skip link, and cross-page anchors work from the keyboard", as
     await page.waitForURL("**/#topics");
     await page.waitForFunction(() => document.activeElement?.id === "topics");
   } finally {
+    await page.close();
+  }
+});
+
+test("static interactive controls wait until their handlers are ready", async () => {
+  const page = await browser.newPage();
+  let release;
+  const blocked = new Promise((resolve) => { release = resolve; });
+  try {
+    await page.route(/\/assets\/SuspiciousCallPractice-.*\.js$/, async (route) => {
+      await blocked;
+      await route.continue();
+    });
+    await page.goto(origin + "/practice-a-suspicious-call", { waitUntil: "commit" });
+    const saferAnswer = page.getByRole("button", { name: /end the call and contact Medicare independently/i });
+    await saferAnswer.waitFor();
+    assert.equal(await saferAnswer.isDisabled(), true);
+    release();
+    await saferAnswer.click();
+    await page.getByRole("heading", { name: "A safer next step" }).waitFor();
+  } finally {
+    release();
     await page.close();
   }
 });

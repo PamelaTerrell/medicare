@@ -1,3 +1,4 @@
+import { useInteractiveReady } from "../lib/useInteractiveReady.js";
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { officialResources } from "../data/officialResources.js";
@@ -31,6 +32,7 @@ const panelStyle = "rounded-3xl border border-[#cbdce9] bg-white p-5 sm:p-8";
 const headingStyle = "text-2xl font-bold tracking-tight text-[#16324f]";
 
 export default function CheckBeforeYouSwitch() {
+  const isReady = useInteractiveReady();
   const [values, setValues] = useState(emptyReview);
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState("");
@@ -106,7 +108,17 @@ export default function CheckBeforeYouSwitch() {
       </nav>
 
       <div className="mx-auto max-w-6xl px-5 pb-14 sm:px-8 print:px-0 print:pb-0">
-        <section id="tool" aria-labelledby="tool-heading" className="grid scroll-mt-24 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,18rem)] print:hidden">
+        <section id="tool" aria-labelledby="tool-heading" className="grid scroll-mt-24 items-start gap-6 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] print:hidden">
+          <aside aria-labelledby="pause-heading" className="rounded-3xl border border-[#b9d8d4] bg-[#eaf7f5] p-5 leading-7">
+            <h2 id="pause-heading" className="text-xl font-bold">Pause and verify</h2>
+            <p className="mt-3">
+              For an unexpected call, hang up and call a trusted number. Use Medicare’s published number
+              or the number on insurance documents you already have.
+            </p>
+            <a href={officialResources.medicare.tel} className={`${linkStyle} mt-3 inline-flex min-h-11 items-center`}>Call 1-800-MEDICARE</a>
+            <Link to="/phone-safety-card" className={`${linkStyle} mt-2 block`}>Print a safety card for your phone</Link>
+          </aside>
+
           <div className={panelStyle}>
             <h2 id="tool-heading" className={headingStyle}>Enter what you want to check</h2>
             <div id="checker-privacy" className="mt-5 rounded-2xl border border-[#d6ad55] bg-[#fffaeb] p-4 text-base leading-7 text-[#66420c]">
@@ -122,6 +134,7 @@ export default function CheckBeforeYouSwitch() {
               Paste or describe only the suspicious wording. You can enter up to 6,000 characters.
             </p>
             <textarea
+              disabled={!isReady}
               id="checker-message"
               ref={messageRef}
               value={values.message}
@@ -140,6 +153,7 @@ export default function CheckBeforeYouSwitch() {
               Type only the public name, such as example.org. Leave out anything after the hostname.
             </p>
             <input
+              disabled={!isReady}
               id="checker-website"
               type="text"
               autoComplete="off"
@@ -166,13 +180,14 @@ export default function CheckBeforeYouSwitch() {
               <div className="mt-4 grid gap-5 md:grid-cols-2">
                 <label className="block font-semibold">
                   Where did you see or hear it?
-                  <select className={fieldStyle} value={values.sourceType} onChange={(event) => update("sourceType", event.target.value)}>
+                  <select disabled={!isReady} className={fieldStyle} value={values.sourceType} onChange={(event) => update("sourceType", event.target.value)}>
                     {sourceTypes.map((source) => <option key={source}>{source}</option>)}
                   </select>
                 </label>
                 <label className="block font-semibold">
                   Company name shown
                   <input
+                    disabled={!isReady}
                     value={values.companyName}
                     onChange={(event) => update("companyName", event.target.value)}
                     maxLength={100}
@@ -184,6 +199,7 @@ export default function CheckBeforeYouSwitch() {
                 <label className="block font-semibold">
                   Public phone number in the ad
                   <input
+                    disabled={!isReady}
                     type="tel"
                     value={values.phone}
                     onChange={(event) => update("phone", event.target.value)}
@@ -196,7 +212,7 @@ export default function CheckBeforeYouSwitch() {
                 {sourceQuestions.map(({ id, label }) => (
                   <label key={id} className="block font-semibold">
                     {label}
-                    <select className={fieldStyle} value={values[id]} onChange={(event) => update(id, event.target.value)}>
+                    <select disabled={!isReady} className={fieldStyle} value={values[id]} onChange={(event) => update(id, event.target.value)}>
                       <option value="not-sure">Not sure</option>
                       <option value="yes">Yes</option>
                       <option value="no">No</option>
@@ -207,23 +223,13 @@ export default function CheckBeforeYouSwitch() {
             </details>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <button type="button" className={`${buttonStyle} ${primaryButton} disabled:opacity-55`} disabled={!hasInput} onClick={showResults}>
+              <button type="button" className={`${buttonStyle} ${primaryButton} disabled:opacity-55`} disabled={!isReady || !hasInput} onClick={showResults}>
                 View Results on Page
               </button>
-              <button type="button" className={buttonStyle} onClick={clear}>Clear</button>
+              <button type="button" className={buttonStyle} disabled={!isReady} onClick={clear}>Clear</button>
             </div>
             <p role="status" aria-atomic="true" className="sr-only">{status}</p>
           </div>
-
-          <aside aria-labelledby="pause-heading" className="rounded-3xl border border-[#b9d8d4] bg-[#eaf7f5] p-5 leading-7">
-            <h2 id="pause-heading" className="text-xl font-bold">Pause and verify</h2>
-            <p className="mt-3">
-              For an unexpected call, hang up and call a trusted number. Use Medicare’s published number
-              or the number on insurance documents you already have.
-            </p>
-            <a href={officialResources.medicare.tel} className={`${linkStyle} mt-3 inline-flex min-h-11 items-center`}>Call 1-800-MEDICARE</a>
-            <Link to="/phone-safety-card" className={`${linkStyle} mt-2 block`}>Print a safety card for your phone</Link>
-          </aside>
         </section>
 
         <section id="results" aria-labelledby="checker-results-title" className={`${panelStyle} mt-8 scroll-mt-24 print:mt-0 print:border-0 print:p-0`}>

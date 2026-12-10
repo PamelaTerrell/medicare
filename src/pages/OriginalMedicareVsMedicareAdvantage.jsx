@@ -267,6 +267,17 @@ export default function OriginalMedicareVsMedicareAdvantage() {
           <p className="mt-5">
             <Link className="font-semibold text-[#1d4ed8] underline" to="/medicare-costs">See verified costs by coverage year</Link>
           </p>
+          <aside className="mt-6 max-w-4xl rounded-2xl border border-[#fde68a] bg-[#fffbeb] p-5">
+            <h3 className="text-xl font-bold text-[#78350f]">Check before adding a separate drug plan</h3>
+            <p className="mt-2 leading-relaxed text-[#78350f]">
+              If you have Medicare Advantage, joining a separate Part D plan can end your Medicare Advantage
+              coverage and return you to Original Medicare. Some plan types can work with separate Part D
+              coverage. Confirm what would happen to your health and drug coverage before you enroll.
+            </p>
+            <a className="mt-3 inline-block font-semibold text-[#1d4ed8] underline" href="https://www.medicare.gov/health-drug-plans/part-d/basics/choose-coverage">
+              Check which plans can work with separate drug coverage
+            </a>
+          </aside>
         </div>
       </section>
 
@@ -313,8 +324,8 @@ export default function OriginalMedicareVsMedicareAdvantage() {
           </p>
           <ul className="mt-4 max-w-4xl list-disc space-y-3 pl-6 leading-relaxed text-[#35536a]">
             <li>
-              If you joined Medicare Advantage when you first became eligible for Medicare at 65, you may be able to return
-              to Original Medicare within the first year and buy a Medigap policy sold in your state.
+              If you joined Medicare Advantage when you first became eligible for Medicare Part A at 65, you may be
+              able to return to Original Medicare within the first year of joining and buy a Medigap policy sold in your state.
             </li>
             <li>
               If you dropped Medigap to join Medicare Advantage for the first time, a different trial right may let you return
