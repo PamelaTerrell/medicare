@@ -52,7 +52,7 @@ const questions = [
   "Can I get my retiree coverage back if I change my mind later?",
   "Is this Medicare Advantage plan offered or approved by my employer, union, or benefits administrator?",
   "Does my retiree coverage already include drug coverage, dental, vision, hearing, or supplemental benefits?",
-  "Will this change how my prescriptions are covered?",
+  "Is my current prescription coverage creditable, and what happens to it if I join a separate Part D plan?",
   "Will my doctors, specialists, hospitals, pharmacy, and medications still be covered?",
   "What will my total yearly cost risk be, including premiums, copays, hospital costs, and maximum out-of-pocket costs?",
   "Can I get the answer in writing from my benefits administrator before enrolling?",
@@ -88,39 +88,13 @@ const warningSigns = [
 
 export default function RetireeBenefitsWarning() {
   return (
-    <main className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
-      <div className="border-b border-[#d6e3ee] bg-[#eef7ff] px-5 py-3 text-center text-sm text-[#35556f]">
-        Educational resource only. Not affiliated with Medicare, CMS, HHS, or any government agency.
-      </div>
-
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-        <Link to="/" className="tracking-tight">
-          <span className="block text-xl font-bold text-[#16324f]">
-            Medicare Before You Switch
-          </span>
-          <span className="mt-1 block text-xs font-medium uppercase tracking-[0.18em] text-[#64748b]">
-            A Stabile USA educational resource
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 text-sm font-medium text-[#526b80] md:flex">
-          <Link to="/" className="hover:text-[#16324f]">
-            Home
-          </Link>
-          <Link to="/check-before-you-switch" className="hover:text-[#16324f]">
-            Check Before You Switch
-          </Link>
-          <a href="#risks" className="hover:text-[#16324f]">
-            Risks
-          </a>
-          <a href="#questions" className="hover:text-[#16324f]">
-            Questions
-          </a>
-          <a href="#disclaimer" className="hover:text-[#16324f]">
-            Disclaimer
-          </a>
-        </nav>
-      </header>
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
+      <nav aria-label="On this page" className="guide-nav">
+        <a href="#risks">Risks</a>
+        <a href="#military-and-va">VA and TRICARE</a>
+        <a href="#questions">Questions</a>
+        <a href="#disclaimer">Disclaimer</a>
+      </nav>
 
       <section className="relative overflow-hidden border-y border-[#d6e3ee] bg-gradient-to-br from-[#16324f] via-[#1e4f78] to-[#0f766e] text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
@@ -229,6 +203,26 @@ export default function RetireeBenefitsWarning() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="military-and-va" className="mx-auto max-w-7xl px-6 pb-14">
+        <div className="rounded-2xl border border-[#cfe0ee] bg-white p-6 sm:p-8">
+          <h2 className="text-3xl font-bold text-[#16324f]">VA health care and TRICARE follow different rules</h2>
+          <p className="mt-4 max-w-4xl leading-relaxed text-[#35536a]">
+            Veterans can have both VA health care and Medicare. Confirm which program covers care at a VA facility
+            or at a community provider, and whether you need VA authorization for community care.
+          </p>
+          <p className="mt-4 max-w-4xl leading-relaxed text-[#35536a]">
+            TRICARE For Life generally requires Medicare Parts A and B and TRICARE eligibility.
+            It applies to each qualifying person individually. If you’re considering Medicare Advantage, ask
+            TRICARE how the plan’s network, referrals, and claims filing would work for the care you use.
+          </p>
+          <p className="mt-4">
+            <a className="font-semibold text-[#1d4ed8] underline" href="https://www.va.gov/resources/veterans-turning-65-va-healthcare-medicare-and-tricare-for-life/">VA guidance on Medicare and VA care</a>
+            {" · "}
+            <a className="font-semibold text-[#1d4ed8] underline" href="https://www.tricare.mil/Plans/HealthPlans/TFL">TRICARE For Life eligibility and coverage</a>
+          </p>
         </div>
       </section>
 
@@ -421,22 +415,6 @@ export default function RetireeBenefitsWarning() {
           </p>
         </div>
       </section>
-
-      <footer className="bg-[#16324f] px-6 py-10 text-center text-sm text-white">
-        <p className="text-xl font-bold">Medicare Before You Switch</p>
-
-        <p className="mt-3 text-[#cfe0ee]">
-          Understand the full Medicare decision — not just the allowance in the commercial.
-        </p>
-
-        <p className="mt-5 text-xs text-[#bfd4e5]">
-          Published by Stabile USA, an independent educational media brand created by Pamela J. Terrell.
-        </p>
-
-        <p className="mt-3 text-xs text-[#9fb8cc]">
-          © {new Date().getFullYear()} MedicareBeforeYouSwitch.com. Educational resource only.
-        </p>
-      </footer>
     </main>
   );
 }

@@ -23,7 +23,7 @@ const extras = [
   },
   {
     title: "Part B giveback benefits",
-    text: "A giveback may reduce part of the Part B premium for some people, but the full plan still needs to be checked carefully.",
+    text: "Some plans help pay all or part of the Part B premium. Check the exact plan and year, including what you would pay for care.",
   },
 ];
 
@@ -87,39 +87,13 @@ const examples = [
 
 export default function HelpfulExtrasVsRealTradeoffs() {
   return (
-    <main className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
-      <div className="border-b border-[#d6e3ee] bg-[#eef7ff] px-5 py-3 text-center text-sm text-[#35556f]">
-        Educational resource only. Not affiliated with Medicare, CMS, HHS, or any government agency.
-      </div>
-
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-        <Link to="/" className="tracking-tight">
-          <span className="block text-xl font-bold text-[#16324f]">
-            Medicare Before You Switch
-          </span>
-          <span className="mt-1 block text-xs font-medium uppercase tracking-[0.18em] text-[#64748b]">
-            A Stabile USA educational resource
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 text-sm font-medium text-[#526b80] md:flex">
-          <Link to="/" className="hover:text-[#16324f]">
-            Home
-          </Link>
-          <Link to="/check-before-you-switch" className="hover:text-[#16324f]">
-            Check Before You Switch
-          </Link>
-          <a href="#extras" className="hover:text-[#16324f]">
-            Extras
-          </a>
-          <a href="#tradeoffs" className="hover:text-[#16324f]">
-            Tradeoffs
-          </a>
-          <a href="#questions" className="hover:text-[#16324f]">
-            Questions
-          </a>
-        </nav>
-      </header>
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
+      <nav aria-label="On this page" className="guide-nav">
+        <a href="#extras">Extras</a>
+        <a href="#benefit-eligibility">Eligibility</a>
+        <a href="#tradeoffs">Tradeoffs</a>
+        <a href="#questions">Questions</a>
+      </nav>
 
       <section className="relative overflow-hidden border-y border-[#d6e3ee] bg-gradient-to-br from-[#16324f] via-[#1e4f78] to-[#0f766e] text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
@@ -174,10 +148,10 @@ export default function HelpfulExtrasVsRealTradeoffs() {
           </h2>
 
           <p className="mt-5 max-w-4xl leading-8 text-[#526b80]">
-            Medicare Advantage plans may offer extra benefits that Original Medicare
-            does not cover, such as dental, vision, hearing, and more. But Medicare
-            Advantage plans are offered through private companies, and people may need
-            to use network providers or get approval for certain services. Those details matter.
+            Medicare Advantage plans may offer routine dental, vision, and hearing benefits.
+            Original Medicare generally excludes those routine services, although some medically
+            necessary services can be covered. Ask the Medicare Advantage plan what is covered,
+            who can provide it, and when approval may be required.
           </p>
         </div>
       </section>
@@ -208,6 +182,27 @@ export default function HelpfulExtrasVsRealTradeoffs() {
               </article>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section id="benefit-eligibility" className="mx-auto max-w-7xl px-6 py-12">
+        <div className="rounded-2xl border border-[#cfe0ee] bg-white p-6 sm:p-8">
+          <h2 className="text-3xl font-bold text-[#16324f]">Who can use an advertised benefit?</h2>
+          <p className="mt-4 max-w-4xl leading-relaxed text-[#35536a]">
+            Check the plan’s Summary of Benefits, Evidence of Coverage, and any published
+            eligibility criteria. Grocery, over-the-counter, transportation, and flex-card
+            benefits may cover specific items or services. Availability, dollar amounts,
+            participating stores, and expiration dates vary by plan and year.
+          </p>
+          <p className="mt-4 max-w-4xl leading-relaxed text-[#35536a]">
+            CMS finalized 2027 requirements for plans to post their eligibility criteria for
+            Special Supplemental Benefits for the Chronically Ill. For benefits administered
+            through debit cards, the rule requires checks for covered products or services at
+            the point of sale and limits cards to the applicable plan year.
+          </p>
+          <p className="mt-4">
+            <a className="font-semibold text-[#1d4ed8] underline" href="https://www.cms.gov/newsroom/fact-sheets/contract-year-2027-medicare-advantage-part-d-final-rule">CMS’s finalized 2027 supplemental-benefit rules</a>
+          </p>
         </div>
       </section>
 
@@ -372,22 +367,6 @@ export default function HelpfulExtrasVsRealTradeoffs() {
           </p>
         </div>
       </section>
-
-      <footer className="bg-[#16324f] px-6 py-10 text-center text-sm text-white">
-        <p className="text-xl font-bold">Medicare Before You Switch</p>
-
-        <p className="mt-3 text-[#cfe0ee]">
-          Understand the full Medicare decision — not just the allowance in the commercial.
-        </p>
-
-        <p className="mt-5 text-xs text-[#bfd4e5]">
-          Published by Stabile USA, an independent educational media brand created by Pamela J. Terrell.
-        </p>
-
-        <p className="mt-3 text-xs text-[#9fb8cc]">
-          © {new Date().getFullYear()} MedicareBeforeYouSwitch.com. Educational resource only.
-        </p>
-      </footer>
     </main>
   );
 }

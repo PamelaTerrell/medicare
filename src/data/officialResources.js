@@ -1,0 +1,32 @@
+export const officialResources = {
+  medicare: {
+    label: "Medicare",
+    href: "https://www.medicare.gov/",
+    phone: "1-800-633-4227",
+    tel: "tel:+18006334227",
+  },
+  medicareContact: "https://www.medicare.gov/talk-to-someone",
+  medicareCard: "https://www.medicare.gov/basics/get-started-with-medicare/using-medicare/your-medicare-card",
+  medicareFraud: "https://www.medicare.gov/basics/reporting-medicare-fraud-and-abuse",
+  medicareMarketing: "https://www.medicare.gov/health-drug-plans/health-plans/your-coverage-options/plan-marketing-rules",
+  medicareRights: "https://www.medicare.gov/basics/your-medicare-rights/get-help-with-your-rights-protections",
+  enrollmentExceptions: "https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan/special-enrollment-periods",
+  seniorMedicarePatrol: {
+    label: "Senior Medicare Patrol",
+    href: "https://smpresource.org/you-can-help/report-fraud/",
+    phone: "1-877-808-2468",
+    tel: "tel:+18778082468",
+  },
+  ship: {
+    label: "State Health Insurance Assistance Program",
+    href: "https://www.shiphelp.org/",
+    phone: "1-877-839-2675",
+    tel: "tel:+18778392675",
+  },
+  identityTheft: "https://www.identitytheft.gov/",
+  ftcRecovery: "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed",
+  ftcFraud: "https://reportfraud.ftc.gov/",
+  ssaImpersonation: "https://oig.ssa.gov/scam-awareness/report-the-scam/",
+  stateInsurance: "https://content.naic.org/state-insurance-departments",
+  hhsOig: "https://oig.hhs.gov/fraud/report-fraud/",
+};

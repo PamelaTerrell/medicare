@@ -26,7 +26,7 @@ const medicareAdvantagePoints = [
   },
   {
     title: "Another way to receive Medicare benefits",
-    text: "Medicare Advantage is another way to get Part A and Part B benefits instead of receiving them through Original Medicare.",
+    text: "Medicare Advantage is another way to receive Part A and Part B benefits. Joining a plan requires both parts and residence in the plan’s service area.",
   },
   {
     title: "May include extra benefits",
@@ -52,12 +52,22 @@ const comparisonRows = [
   {
     label: "Doctor and hospital access",
     original: "Generally any doctor or hospital that takes Medicare in the U.S.",
-    advantage: "Usually depends on the plan’s network and service area.",
+    advantage: "For routine care, the plan can limit which providers you use. Emergency and urgently needed services have separate protections.",
   },
   {
     label: "Prescription drug coverage",
     original: "You may join a separate Part D drug plan.",
     advantage: "Many plans include Part D drug coverage, but not all.",
+  },
+  {
+    label: "Medical out-of-pocket limit",
+    original: "Original Medicare has no annual spending cap of its own for Part A or Part B services. Other coverage may help pay those costs.",
+    advantage: "Plans have a yearly limit for covered Part A and Part B services. Check the plan’s in-network and, where applicable, combined limits.",
+  },
+  {
+    label: "Prescription out-of-pocket limit",
+    original: "If you have Part D, it has its own yearly limit for covered drugs.",
+    advantage: "If your plan includes Part D, its yearly limit for covered Part D drugs is separate from the medical limit.",
   },
   {
     label: "Supplemental coverage",
@@ -92,39 +102,14 @@ const warningSigns = [
 
 export default function OriginalMedicareVsMedicareAdvantage() {
   return (
-    <main className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
-      <div className="border-b border-[#d6e3ee] bg-[#eef7ff] px-5 py-3 text-center text-sm text-[#35556f]">
-        Educational resource only. Not affiliated with Medicare, CMS, HHS, or any government agency.
-      </div>
-
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-        <Link to="/" className="tracking-tight">
-          <span className="block text-xl font-bold text-[#16324f]">
-            Medicare Before You Switch
-          </span>
-          <span className="mt-1 block text-xs font-medium uppercase tracking-[0.18em] text-[#64748b]">
-            A Stabile USA educational resource
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 text-sm font-medium text-[#526b80] md:flex">
-          <Link to="/" className="hover:text-[#16324f]">
-            Home
-          </Link>
-          <Link to="/check-before-you-switch" className="hover:text-[#16324f]">
-            Check Before You Switch
-          </Link>
-          <a href="#compare" className="hover:text-[#16324f]">
-            Compare
-          </a>
-          <a href="#questions" className="hover:text-[#16324f]">
-            Questions
-          </a>
-          <a href="#disclaimer" className="hover:text-[#16324f]">
-            Disclaimer
-          </a>
-        </nav>
-      </header>
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
+      <nav aria-label="On this page" className="guide-nav">
+        <a href="#compare">Compare</a>
+        <a href="#enrollment">Enrollment timing</a>
+        <a href="#medigap">Medigap rights</a>
+        <a href="#questions">Questions</a>
+        <a href="#disclaimer">Disclaimer</a>
+      </nav>
 
       <section className="relative overflow-hidden border-y border-[#d6e3ee] bg-gradient-to-br from-[#16324f] via-[#1e4f78] to-[#0f766e] text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
@@ -255,37 +240,96 @@ export default function OriginalMedicareVsMedicareAdvantage() {
           </p>
 
           <h2 className="mt-4 max-w-4xl text-4xl font-bold tracking-tight text-[#16324f]">
-            The difference is not just the name on the card.
+            Coverage and costs at a glance
           </h2>
 
-          <div className="mt-10 overflow-hidden rounded-[2rem] border border-[#d6e3ee]">
-            <div className="grid bg-[#16324f] text-sm font-bold uppercase tracking-[0.18em] text-white md:grid-cols-[0.9fr_1fr_1fr]">
-              <div className="p-5">Question</div>
-              <div className="border-t border-white/10 p-5 md:border-l md:border-t-0">
-                Original Medicare
-              </div>
-              <div className="border-t border-white/10 p-5 md:border-l md:border-t-0">
-                Medicare Advantage
-              </div>
-            </div>
-
-            {comparisonRows.map((row) => (
-              <div
-                key={row.label}
-                className="grid border-t border-[#d6e3ee] bg-white md:grid-cols-[0.9fr_1fr_1fr]"
-              >
-                <div className="bg-[#f8fbff] p-5 font-bold text-[#16324f]">
-                  {row.label}
-                </div>
-                <div className="border-t border-[#d6e3ee] p-5 leading-7 text-[#526b80] md:border-l md:border-t-0">
-                  {row.original}
-                </div>
-                <div className="border-t border-[#d6e3ee] p-5 leading-7 text-[#526b80] md:border-l md:border-t-0">
-                  {row.advantage}
-                </div>
-              </div>
-            ))}
+          <div className="mt-8 overflow-hidden rounded-2xl border border-[#d6e3ee]">
+            <table className="w-full table-fixed text-left text-sm leading-relaxed sm:text-base">
+              <caption className="sr-only">Original Medicare and Medicare Advantage comparison</caption>
+              <thead className="bg-[#16324f] text-white">
+                <tr>
+                  <th scope="col" className="w-[27%] break-words px-2 py-4 sm:p-5">Category</th>
+                  <th scope="col" className="break-words px-2 py-4 sm:p-5">Original Medicare</th>
+                  <th scope="col" className="break-words px-2 py-4 sm:p-5">Medicare Advantage</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonRows.map((row) => (
+                  <tr key={row.label} className="border-t border-[#d6e3ee] align-top">
+                    <th scope="row" className="break-words bg-[#f8fbff] px-2 py-4 text-[#16324f] sm:p-5">{row.label}</th>
+                    <td className="break-words px-2 py-4 text-[#35536a] sm:p-5">{row.original}</td>
+                    <td className="break-words px-2 py-4 text-[#35536a] sm:p-5">{row.advantage}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+          <p className="mt-5">
+            <Link className="font-semibold text-[#1d4ed8] underline" to="/medicare-costs">See verified costs by coverage year</Link>
+          </p>
+        </div>
+      </section>
+
+      <section id="enrollment" className="mx-auto max-w-7xl px-6 pt-12">
+        <div className="rounded-2xl border border-[#cfe0ee] bg-white p-6 sm:p-8">
+          <h2 className="text-3xl font-bold text-[#16324f]">When a plan change can take effect</h2>
+          <dl className="mt-5 grid gap-5 leading-relaxed text-[#35536a] sm:grid-cols-2">
+            <div>
+              <dt className="font-bold text-[#16324f]">Annual Open Enrollment</dt>
+              <dd>
+                October 15 through December 7. A change requested by the deadline generally starts January 1.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-bold text-[#16324f]">Medicare Advantage Open Enrollment</dt>
+              <dd>
+                January 1 through March 31, for people already in Medicare Advantage. They can generally
+                switch once to another Medicare Advantage plan or return to Original Medicare and add a
+                separate drug plan. The change generally starts the first of the next month.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-bold text-[#16324f]">When Medicare is new to you</dt>
+              <dd>Initial Enrollment Period rights depend on when your Parts A and B coverage starts.</dd>
+            </div>
+            <div>
+              <dt className="font-bold text-[#16324f]">Special Enrollment Periods</dt>
+              <dd>Situations such as moving or losing coverage can open a separate window. Timing and available changes depend on the event.</dd>
+            </div>
+          </dl>
+          <p className="mt-4">
+            <a className="font-semibold text-[#1d4ed8] underline" href="https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/joining-a-plan">Check official enrollment periods and effective dates</a>
+          </p>
+        </div>
+      </section>
+
+      <section id="medigap" className="mx-auto max-w-7xl px-6 py-12">
+        <div className="rounded-2xl border border-[#bfdbfe] bg-[#eef7ff] p-6 sm:p-8">
+          <h2 className="text-3xl font-bold text-[#16324f]">Check whether you can buy Medigap before switching</h2>
+          <p className="mt-4 max-w-4xl leading-relaxed text-[#35536a]">
+            The federal Medigap open enrollment period starts the first month you are both 65 or older and enrolled in Part B.
+            It lasts six months. With a federal guaranteed-issue right, a company must offer certain policies without denying
+            you or charging more because of health problems. Outside applicable protections, medical underwriting may apply.
+          </p>
+          <ul className="mt-4 max-w-4xl list-disc space-y-3 pl-6 leading-relaxed text-[#35536a]">
+            <li>
+              If you joined Medicare Advantage when you first became eligible for Medicare at 65, you may be able to return
+              to Original Medicare within the first year and buy a Medigap policy sold in your state.
+            </li>
+            <li>
+              If you dropped Medigap to join Medicare Advantage for the first time, a different trial right may let you return
+              within the first year and get your previous policy back if it is still available. If it is unavailable, other federal options may apply.
+            </li>
+          </ul>
+          <p className="mt-4 max-w-4xl leading-relaxed text-[#35536a]">
+            Ask SHIP or your state insurance department about application deadlines, state rights, and what changes if you are
+            under 65. Confirm drug coverage and effective dates before ending your current coverage.
+          </p>
+          <p className="mt-4">
+            <a className="font-semibold text-[#1d4ed8] underline" href="https://www.medicare.gov/health-drug-plans/medigap/ready-to-buy/when">Check federal Medigap rights at Medicare.gov</a>
+            {" · "}
+            <a className="font-semibold text-[#1d4ed8] underline" href="https://www.medicare.gov/publications/02110-choosing-a-medigap-policy.pdf#page=20">Review trial-right and deadline details (PDF)</a>
+          </p>
         </div>
       </section>
 
@@ -435,22 +479,6 @@ export default function OriginalMedicareVsMedicareAdvantage() {
           </p>
         </div>
       </section>
-
-      <footer className="bg-[#16324f] px-6 py-10 text-center text-sm text-white">
-        <p className="text-xl font-bold">Medicare Before You Switch</p>
-
-        <p className="mt-3 text-[#cfe0ee]">
-          Understand the full Medicare decision — not just the allowance in the commercial.
-        </p>
-
-        <p className="mt-5 text-xs text-[#bfd4e5]">
-          Published by Stabile USA, an independent educational media brand created by Pamela J. Terrell.
-        </p>
-
-        <p className="mt-3 text-xs text-[#9fb8cc]">
-          © {new Date().getFullYear()} MedicareBeforeYouSwitch.com. Educational resource only.
-        </p>
-      </footer>
     </main>
   );
 }

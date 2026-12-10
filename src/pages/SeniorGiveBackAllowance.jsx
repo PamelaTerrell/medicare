@@ -51,36 +51,11 @@ const checks = [
 
 export default function SeniorGiveBackAllowance() {
   return (
-    <main className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
-      <div className="border-b border-[#d6e3ee] bg-[#eef7ff] px-5 py-3 text-center text-sm text-[#35556f]">
-        Educational resource only. Not affiliated with Medicare, CMS, HHS, or any government agency.
-      </div>
-
-      <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6">
-        <Link to="/" className="tracking-tight">
-          <span className="block text-xl font-bold text-[#16324f]">
-            Medicare Before You Switch
-          </span>
-          <span className="mt-1 block text-xs font-medium uppercase tracking-[0.18em] text-[#64748b]">
-            A Stabile USA educational resource
-          </span>
-        </Link>
-
-        <nav className="hidden items-center gap-7 text-sm font-medium text-[#526b80] md:flex">
-          <Link to="/" className="hover:text-[#16324f]">
-            Home
-          </Link>
-          <Link to="/check-before-you-switch" className="hover:text-[#16324f]">
-            Check Before You Switch
-          </Link>
-          <a href="#questions" className="hover:text-[#16324f]">
-            Questions
-          </a>
-          <a href="#disclaimer" className="hover:text-[#16324f]">
-            Disclaimer
-          </a>
-        </nav>
-      </header>
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
+      <nav aria-label="On this page" className="guide-nav">
+        <a href="#questions">Questions</a>
+        <a href="#disclaimer">Disclaimer</a>
+      </nav>
 
       <section className="relative overflow-hidden border-y border-[#d6e3ee] bg-gradient-to-br from-[#16324f] via-[#1e4f78] to-[#0f766e] text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_35%)]" />
@@ -129,18 +104,23 @@ export default function SeniorGiveBackAllowance() {
           </h2>
 
           <p className="mt-5 leading-8 text-[#526b80]">
-            A “give back” benefit usually means certain Medicare Advantage plans may reduce
-            part of what you pay for Medicare Part B. It may show up as a lower Part B
-            premium or more money in a Social Security payment if your Part B premium is
-            deducted from your check.
+            Some Medicare Advantage plans help pay all or part of the Medicare Part B premium.
+            If Medicare withholds that premium from your Social Security payment, the reduction can
+            increase the amount you receive. In other cases, it can reduce what you’re billed.
+            The reduction applies to a specific plan, service area, and coverage year.
+          </p>
+          <p className="mt-4">
+            <a href="https://www.medicare.gov/health-drug-plans/health-plans/costs" className="font-semibold text-[#1d4ed8] underline">Medicare.gov’s explanation of plan costs</a>
+            {" · "}
+            <Link to="/medicare-costs" className="font-semibold text-[#1d4ed8] underline">Compare annual Medicare costs</Link>
           </p>
 
           <div className="mt-6 rounded-2xl border border-[#cfe0ee] bg-white p-5">
-            <p className="font-bold text-[#16324f]">Important:</p>
+            <p className="font-bold text-[#16324f]">What to verify</p>
             <p className="mt-2 text-sm leading-6 text-[#526b80]">
-              A giveback benefit does not mean the plan is automatically better. It must be
-              compared with doctors, hospitals, prescriptions, copays, referrals, prior
-              authorization, and out-of-pocket costs.
+              Ask for the plan’s Summary of Benefits, the actual premium reduction, and any
+              separate plan premium. A Part B premium reduction leaves copays, deductibles,
+              networks, and prescription rules to check.
             </p>
           </div>
         </aside>
@@ -316,22 +296,6 @@ export default function SeniorGiveBackAllowance() {
           </p>
         </div>
       </section>
-
-      <footer className="bg-[#16324f] px-6 py-10 text-center text-sm text-white">
-        <p className="text-xl font-bold">Medicare Before You Switch</p>
-
-        <p className="mt-3 text-[#cfe0ee]">
-          Understand the full Medicare decision — not just the allowance in the commercial.
-        </p>
-
-        <p className="mt-5 text-xs text-[#bfd4e5]">
-          Published by Stabile USA, an independent educational media brand created by Pamela J. Terrell.
-        </p>
-
-        <p className="mt-3 text-xs text-[#9fb8cc]">
-          © {new Date().getFullYear()} MedicareBeforeYouSwitch.com. Educational resource only.
-        </p>
-      </footer>
     </main>
   );
 }

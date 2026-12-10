@@ -1,15 +1,26 @@
 import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { Analytics } from "@vercel/analytics/react";
 import "./index.css";
 import App from "./App.jsx";
+import PageMetadata from "./components/PageMetadata.jsx";
+import { loadSitePage } from "./data/siteRoutes.js";
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-      <Analytics />
-    </BrowserRouter>
-  </StrictMode>
-);
+loadSitePage(window.location.pathname).then((initialRoute) => {
+  const root = document.getElementById("root");
+  const application = (
+    <StrictMode>
+      <BrowserRouter>
+        <PageMetadata />
+        <App initialRoute={initialRoute} />
+      </BrowserRouter>
+    </StrictMode>
+  );
+  if (root.children.length > 0) {
+    hydrateRoot(root, application);
+  } else {
+    createRoot(root).render(application);
+  }
+}).catch(() => {
+  document.getElementById("interactive-load-error").hidden = false;
+});

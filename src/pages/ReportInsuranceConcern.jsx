@@ -1,106 +1,141 @@
 import { Link } from "react-router-dom";
+import { officialResources } from "../data/officialResources.js";
 
-const styles = {
-  page: "min-h-screen bg-[#f5f9fc] text-[#1f2937]",
-  notice: "border-b border-[#d6e3ee] bg-[#eef7ff] px-5 py-3 text-center text-sm text-[#35556f]",
-  header: "mx-auto flex max-w-7xl items-center justify-between px-6 py-6",
-  brand: "text-xl font-bold text-[#16324f]",
-  homeLink: "text-sm font-semibold text-[#2563eb] hover:underline",
-  hero: "border-y border-[#d6e3ee] bg-gradient-to-br from-[#16324f] via-[#1e4f78] to-[#0f766e] text-white",
-  heroInner: "mx-auto max-w-5xl px-6 py-16",
-  eyebrow: "text-sm font-bold uppercase tracking-[0.22em] text-[#bfdbfe]",
-  title: "mt-4 text-4xl font-bold tracking-tight md:text-5xl",
-  introduction: "mt-5 max-w-3xl text-lg leading-8 text-[#eaf4fb]",
-  content: "mx-auto max-w-7xl px-6 py-16",
-  optionGrid: "mt-10 grid gap-6 md:grid-cols-2",
-  optionCard: "rounded-[1.5rem] border border-[#d6e3ee] bg-white p-7 shadow-sm",
-  optionTitle: "text-2xl font-bold text-[#16324f]",
-  optionText: "mt-3 leading-7 text-[#526b80]",
-  optionLink: "mt-5 inline-flex font-semibold text-[#2563eb] hover:underline",
-  footer: "bg-[#16324f] px-6 py-10 text-center text-sm text-white",
-};
+const {
+  medicare, medicareContact, medicareMarketing, medicareRights, seniorMedicarePatrol,
+  ship, stateInsurance, ftcFraud, ssaImpersonation, hhsOig, identityTheft,
+} = officialResources;
+const link = "font-semibold text-[#1d4ed8] underline underline-offset-4";
 
-const reportingOptions = [
+const resourceGroups = [
   {
-    title: "Suspicious Medicare contact or Medicare-number misuse",
-    text: "Call 1-800-MEDICARE (1-800-633-4227). Use this for suspicious Medicare contacts, possible unauthorized enrollment, or concern that a Medicare number was misused.",
-    label: "Medicare fraud and abuse guidance",
-    href: "https://www.medicare.gov/basics/reporting-medicare-fraud-and-abuse",
+    title: "Medicare coverage, enrollment, and marketing",
+    resources: [
+      {
+        title: "Medicare for coverage and plan changes",
+        text: "Call to verify your current coverage, report an unauthorized plan change, or ask Medicare to review a plan’s sales or enrollment conduct.",
+        label: "Contact Medicare",
+        href: medicareContact,
+        phone: medicare,
+      },
+      {
+        title: "Medicare plan advertising or sales conduct",
+        text: "Medicare restricts unsolicited calls and texts, misleading official images, and requests for financial details just to give you a quote. The official rules describe exceptions and ways to report a problem.",
+        label: "Read Medicare’s plan marketing rules",
+        href: medicareMarketing,
+      },
+      {
+        title: "Unresolved Medicare complaint",
+        text: "Call Medicare and ask about help from the Medicare Beneficiary Ombudsman when a Medicare concern remains unresolved.",
+        label: "Medicare rights and protections",
+        href: medicareRights,
+      },
+      {
+        title: "Local, independent Medicare counseling",
+        text: "Ask your State Health Insurance Assistance Program about coverage choices, eligibility for cost assistance, and state-specific Medigap protections.",
+        label: "Find your local SHIP",
+        href: ship.href,
+        phone: ship,
+      },
+    ],
   },
   {
-    title: "Medicare fraud, errors, or abuse",
-    text: "Senior Medicare Patrol helps beneficiaries, families, and caregivers prevent, detect, and report Medicare fraud, errors, and abuse. Call 1-877-808-2468.",
-    label: "Find Senior Medicare Patrol help",
-    href: "https://smpresource.org/you-can-help/report-fraud/",
-  },
-  {
-    title: "Government impersonation or deceptive sales tactics",
-    text: "Report an impersonation scam or misleading solicitation to the Federal Trade Commission. Do not include sensitive identification numbers in the narrative.",
-    label: "ReportFraud.ftc.gov",
-    href: "https://reportfraud.ftc.gov/",
-  },
-  {
-    title: "Life, auto, or other private insurance concern",
-    text: "Contact your state department of insurance to check an insurer or agent and submit a complaint about insurance marketing or sales conduct.",
-    label: "Find your state insurance department",
-    href: "https://content.naic.org/state-insurance-departments",
-  },
-  {
-    title: "Unresolved Medicare rights or complaint concern",
-    text: "Call 1-800-MEDICARE and ask for help from the Medicare Beneficiary Ombudsman when a Medicare concern has not been resolved.",
-    label: "Medicare rights and protections",
-    href: "https://www.medicare.gov/basics/your-medicare-rights/get-help-with-your-rights-protections",
-  },
-  {
-    title: "Neutral Medicare counseling before a decision",
-    text: "A State Health Insurance Assistance Program counselor can provide local Medicare counseling without insurance-sales pressure.",
-    label: "Find local SHIP counseling",
-    href: "https://www.shiphelp.org/",
+    title: "Fraud, identity theft, and private insurance",
+    resources: [
+      {
+        title: "Suspicious claims or Medicare-number misuse",
+        text: "Senior Medicare Patrol helps beneficiaries and caregivers recognize and report suspected Medicare fraud, errors, and abuse.",
+        label: "Senior Medicare Patrol reporting help",
+        href: seniorMedicarePatrol.href,
+        phone: seniorMedicarePatrol,
+      },
+      {
+        title: "Suspected fraud involving a federal health program",
+        text: "The HHS Office of Inspector General takes reports about suspected fraud, waste, and abuse in programs including Medicare and Medicaid.",
+        label: "Report suspected fraud to HHS OIG",
+        href: hhsOig,
+      },
+      {
+        title: "Scams or government impersonation",
+        text: "Send a report about a suspected scam or misleading solicitation to the Federal Trade Commission.",
+        label: "Report a scam to the FTC",
+        href: ftcFraud,
+      },
+      {
+        title: "Someone pretended to be Social Security",
+        text: "Social Security’s Office of the Inspector General has a dedicated page for reporting Social Security-related scams.",
+        label: "Report a Social Security scam",
+        href: ssaImpersonation,
+      },
+      {
+        title: "Identity theft recovery",
+        text: "Use the FTC’s recovery service for steps based on what information someone took or misused.",
+        label: "Make a recovery plan at IdentityTheft.gov",
+        href: identityTheft,
+      },
+      {
+        title: "Life, auto, or other private insurance concern",
+        text: "Find your state insurance department to check a license or report an insurer’s or agent’s conduct.",
+        label: "Find your state insurance department",
+        href: stateInsurance,
+      },
+    ],
   },
 ];
 
 export default function ReportInsuranceConcern() {
   return (
-    <main className={styles.page}>
-      <div className={styles.notice}>Educational resource only. Not affiliated with Medicare, CMS, HHS, or any government agency.</div>
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>Medicare Before You Switch</Link>
-        <Link to="/" className={styles.homeLink}>← Back to home</Link>
-      </header>
-
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>Official reporting help</p>
-          <h1 className={styles.title}>Where should I report this?</h1>
-          <p className={styles.introduction}>
-            Choose the description that best matches what happened. Use the organization’s
-            official website or published telephone number—not contact information supplied
-            by the caller or advertisement.
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f5f9fc] text-[#16324f]">
+      <header className="border-y border-[#cfe0ee] bg-[#eef7ff]">
+        <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+          <p className="text-sm font-semibold uppercase tracking-wider text-[#115e59]">Consumer protection directory</p>
+          <h1 className="mt-3 text-4xl font-bold tracking-tight sm:text-5xl">Where should I report this?</h1>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-[#35536a]">
+            Choose the organization that handles what happened. Use a number you verify independently
+            instead of one from an unsolicited caller or advertisement.
           </p>
         </div>
-      </section>
+      </header>
 
-      <section className={styles.content}>
-        <div className="rounded-[1.5rem] border border-[#fde68a] bg-[#fffbeb] p-6 text-[#78350f]">
-          <strong>Before reporting:</strong> save the advertisement, caller’s number, website,
-          date, time, company name, and notes. Do not place a full Medicare number, Social
-          Security number, bank number, or password in a general complaint narrative.
-        </div>
+      <div className="mx-auto grid max-w-5xl gap-10 px-5 py-10 sm:px-8 sm:py-14">
+        <aside className="rounded-2xl border border-[#fde68a] bg-[#fffbeb] p-5 leading-relaxed text-[#78350f]">
+          Keep a private record of dates, phone numbers, names, and notices. Leave full identity
+          and bank numbers out of a complaint description.{" "}
+          <Link className={link} to="/already-shared-information">See what to do if you already shared information</Link>.
+        </aside>
 
-        <div className={styles.optionGrid}>
-          {reportingOptions.map((option) => (
-            <article key={option.title} className={styles.optionCard}>
-              <h2 className={styles.optionTitle}>{option.title}</h2>
-              <p className={styles.optionText}>{option.text}</p>
-              <a className={styles.optionLink} href={option.href} target="_blank" rel="noreferrer">
-                {option.label} →
-              </a>
-            </article>
-          ))}
-        </div>
-      </section>
+        {resourceGroups.map(({ title, resources }) => (
+          <section key={title}>
+            <h2 className="text-2xl font-bold sm:text-3xl">{title}</h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              {resources.map((resource) => (
+                <article key={resource.title} className="flex flex-col rounded-2xl border border-[#d6e3ee] bg-white p-6">
+                  <h3 className="text-xl font-bold">{resource.title}</h3>
+                  <p className="mt-2 flex-1 leading-relaxed text-[#35536a]">{resource.text}</p>
+                  <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2">
+                    <a className={link} href={resource.href}>{resource.label}</a>
+                    {resource.phone && <a className={link} href={resource.phone.tel}>Call {resource.phone.phone}</a>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        ))}
 
-      <footer className={styles.footer}>Published by Stabile USA as an independent educational resource.</footer>
+        <section className="rounded-2xl border border-[#cfe0ee] bg-white p-6">
+          <h2 className="text-2xl font-bold">Changes to Medicare plan marketing for 2027</h2>
+          <p className="mt-3 leading-relaxed text-[#35536a]">
+            CMS applies its updated guidelines to 2027 plan marketing materials beginning October 1, 2026.
+            Changes include when an appointment may occur and when a representative must state how many
+            organizations and plans they represent. Medicare can help if you believe a plan misled you.
+          </p>
+          <p className="mt-3">
+            <a className={link} href="https://www.cms.gov/files/document/changes-medicare-advantage-organization-medicare-drug-plan-sponsors-marketing-guidelines.pdf">
+              Read the CMS summary of the finalized marketing changes (PDF)
+            </a>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

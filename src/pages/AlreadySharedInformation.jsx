@@ -1,116 +1,143 @@
 import { Link } from "react-router-dom";
+import { officialResources } from "../data/officialResources.js";
 
-const styles = {
-  page: "min-h-screen bg-[#f5f9fc] text-[#1f2937]",
-  notice: "border-b border-[#d6e3ee] bg-[#eef7ff] px-5 py-3 text-center text-sm text-[#35556f]",
-  header: "mx-auto flex max-w-7xl items-center justify-between px-6 py-6",
-  brand: "text-xl font-bold text-[#16324f]",
-  homeLink: "text-sm font-semibold text-[#2563eb] hover:underline",
-  hero: "border-y border-[#fecdd3] bg-[#fff1f2]",
-  heroInner: "mx-auto max-w-5xl px-6 py-16",
-  eyebrow: "text-sm font-bold uppercase tracking-[0.22em] text-[#9f1239]",
-  title: "mt-4 text-4xl font-bold tracking-tight text-[#881337] md:text-5xl",
-  introduction: "mt-5 max-w-3xl text-lg leading-8 text-[#7f1d1d]",
-  content: "mx-auto max-w-7xl px-6 py-16",
-  stepGrid: "mt-10 grid gap-6 md:grid-cols-2",
-  stepCard: "rounded-[1.5rem] border border-[#d6e3ee] bg-white p-7 shadow-sm",
-  stepNumber: "text-sm font-bold uppercase tracking-[0.18em] text-[#0f766e]",
-  stepTitle: "mt-3 text-2xl font-bold text-[#16324f]",
-  stepText: "mt-3 leading-7 text-[#526b80]",
-  urgentCard: "mt-8 rounded-[1.5rem] border border-[#fecdd3] bg-[#fff1f2] p-7",
-  officialLink: "font-semibold text-[#2563eb] hover:underline",
-  footer: "bg-[#16324f] px-6 py-10 text-center text-sm text-white",
-};
+const { medicare, medicareCard, enrollmentExceptions, identityTheft, ftcRecovery, ftcFraud } = officialResources;
+const link = "font-semibold text-[#1d4ed8] underline underline-offset-4";
 
 const informationSteps = [
   {
+    id: "medicare-number",
     title: "Medicare number",
-    text: "Call 1-800-MEDICARE (1-800-633-4227). Explain what happened, ask whether any enrollment or suspicious activity appears, and follow Medicare’s instructions.",
+    instructions: (
+      <>
+        Call Medicare at <a className={link} href={medicare.tel}>{medicare.phone}</a>.
+        Explain what happened and ask whether a replacement number or card is appropriate.
+        Review your Medicare statements or plan notices for unfamiliar claims and changes.
+        {" "}<a className={link} href={medicareCard}>Medicare’s card and number guidance</a>
+      </>
+    ),
   },
   {
+    id: "social-security-number",
     title: "Social Security number",
-    text: "Visit IdentityTheft.gov for a recovery plan. Review credit reports and consider a fraud alert or credit freeze if appropriate.",
+    instructions: (
+      <>
+        Visit <a className={link} href={identityTheft}>IdentityTheft.gov</a> for a recovery
+        plan. Follow its guidance on reviewing your credit reports, placing a credit
+        freeze, and responding to unfamiliar accounts.
+      </>
+    ),
   },
   {
+    id: "bank-details",
     title: "Bank or card information",
-    text: "Call the bank or card issuer using the number printed on the card or statement. Ask them to secure the account and review recent transactions.",
+    instructions: (
+      <>
+        Call the bank or card issuer using the number on your card or statement.
+        Ask it to secure your account and review recent transactions.
+        {" "}<a className={link} href={ftcRecovery}>FTC steps by payment method</a>
+      </>
+    ),
   },
   {
+    id: "account-password",
     title: "Password or verification code",
-    text: "Change the affected password from the service’s official website. Change reused passwords too, enable multi-factor authentication, and review account activity.",
+    instructions: (
+      <>
+        From a trusted device, open the service’s official website or app and change your
+        password. Change reused passwords, review your activity, and turn on multi-factor
+        authentication where available.
+      </>
+    ),
   },
   {
-    title: "Permission to enroll",
-    text: "Call 1-800-MEDICARE and the plan using an independently verified number. Ask what enrollment was submitted, its effective date, and what options exist to correct it.",
-  },
-  {
-    title: "Remote access to a device",
-    text: "Disconnect the device from the internet, stop using it for sensitive accounts, and obtain help from a trusted technician. Change important passwords from another safe device.",
+    id: "remote-access",
+    title: "Remote access to your device",
+    instructions: (
+      <>
+        End the remote session and get help from a trusted technician. Use another device
+        you trust to change important passwords and contact your bank if financial access
+        was exposed. <a className={link} href={ftcRecovery}>FTC recovery steps for device access</a>
+      </>
+    ),
   },
 ];
 
 export default function AlreadySharedInformation() {
   return (
-    <main className={styles.page}>
-      <div className={styles.notice}>
-        Educational resource only. Not affiliated with Medicare, CMS, HHS, Social Security, or any government agency.
-      </div>
-
-      <header className={styles.header}>
-        <Link to="/" className={styles.brand}>Medicare Before You Switch</Link>
-        <Link to="/" className={styles.homeLink}>← Back to home</Link>
+    <main id="main-content" tabIndex={-1} className="min-h-screen bg-[#f5f9fc] text-[#1f2937]">
+      <header className="border-y border-[#fecdd3] bg-[#fff1f2]">
+        <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+          <h1 className="max-w-4xl text-4xl font-bold tracking-tight text-[#881337] md:text-5xl">
+            I already gave them my information. What should I do?
+          </h1>
+          <p className="mt-5 max-w-3xl text-lg leading-8 text-[#7f1d1d]">
+            High-pressure calls and official-looking ads are designed to create urgency.
+            End the conversation and contact the organization directly using a number you trust.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-4">
+            <a className={link} href="#unauthorized-enrollment">A plan changed without my permission</a>
+            <a className={link} href="#money-sent">I sent money</a>
+            <a className={link} href="#information-shared">I shared personal information</a>
+          </div>
+        </div>
       </header>
 
-      <section className={styles.hero}>
-        <div className={styles.heroInner}>
-          <p className={styles.eyebrow}>Take the next safe step</p>
-          <h1 className={styles.title}>I already gave them my information. What should I do?</h1>
-          <p className={styles.introduction}>
-            Do not feel embarrassed. High-pressure calls and official-looking advertisements
-            are designed to create trust and urgency. Stop communicating with the caller,
-            write down what happened, and use the steps below.
+      <div className="mx-auto grid max-w-5xl gap-8 px-5 py-10 sm:px-8 sm:py-14">
+        <section id="unauthorized-enrollment" className="scroll-mt-6 rounded-2xl border border-[#fecdd3] bg-white p-6 sm:p-8">
+          <h2 className="text-2xl font-bold text-[#881337]">A Medicare plan changed without your permission</h2>
+          <ol className="mt-4 list-decimal space-y-3 pl-6 leading-relaxed text-[#35536a]">
+            <li>
+              Call Medicare at <a className={link} href={medicare.tel}>{medicare.phone}</a>.
+              Ask which plan is active, whether a change is pending, and its effective date.
+            </li>
+            <li>
+              Say if you believe the enrollment was unauthorized or misleading.
+              Ask what Medicare can do to correct your coverage and how to get care and refill prescriptions in the meantime.
+              A correction or enrollment exception depends on the facts of your case.
+            </li>
+            <li>
+              Save the notices and write down the dates and any reference numbers. Use a number from the plan’s official materials if Medicare asks you to contact the plan.
+            </li>
+          </ol>
+          <p className="mt-4">
+            <a className={link} href={enrollmentExceptions}>Medicare’s enrollment exceptions</a>
+            {" · "}
+            <Link className={link} to="/report-an-insurance-concern">Where to report an insurance concern</Link>
           </p>
-        </div>
-      </section>
+        </section>
 
-      <section className={styles.content}>
-        <p className={styles.stepNumber}>First actions</p>
-        <h2 className="mt-3 max-w-4xl text-3xl font-bold text-[#16324f]">
-          Identify what was shared, then contact the real organization directly.
-        </h2>
-
-        <div className={styles.stepGrid}>
-          {informationSteps.map((step, index) => (
-            <article key={step.title} className={styles.stepCard}>
-              <p className={styles.stepNumber}>Step {index + 1}</p>
-              <h3 className={styles.stepTitle}>{step.title}</h3>
-              <p className={styles.stepText}>{step.text}</p>
-            </article>
-          ))}
-        </div>
-
-        <div className={styles.urgentCard}>
-          <p className={styles.eyebrow}>If money was sent</p>
-          <h2 className="mt-3 text-3xl font-bold text-[#881337]">Contact the payment provider immediately.</h2>
-          <p className="mt-4 leading-7 text-[#7f1d1d]">
-            Tell the bank, card issuer, wire service, or payment application that the payment
-            may have resulted from fraud. Ask whether it can be stopped or reversed. Then use
-            the FTC’s recovery guidance at{" "}
-            <a className={styles.officialLink} href="https://www.identitytheft.gov/" target="_blank" rel="noreferrer">IdentityTheft.gov</a>.
+        <section id="money-sent" className="scroll-mt-6 rounded-2xl border border-[#fde68a] bg-[#fffbeb] p-6 sm:p-8">
+          <h2 className="text-2xl font-bold text-[#78350f]">Money was sent</h2>
+          <p className="mt-3 leading-relaxed text-[#78350f]">
+            Contact the payment provider immediately. Tell them the payment may be connected to a scam
+            and ask whether it can be stopped or reversed. Use the{" "}
+            <a className={link} href={ftcRecovery}>FTC’s steps for the way you paid</a>. You can also{" "}
+            <a className={link} href={ftcFraud}>report the scam to the FTC</a>.
           </p>
-        </div>
+        </section>
 
-        <div className="mt-8 rounded-[1.5rem] border border-[#bfdbfe] bg-[#eef7ff] p-7">
+        <section id="information-shared" className="scroll-mt-6">
+          <h2 className="text-3xl font-bold text-[#16324f]">Choose the information you shared</h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            {informationSteps.map(({ id, title, instructions }) => (
+              <article key={id} id={id} className="scroll-mt-6 rounded-2xl border border-[#d6e3ee] bg-white p-6">
+                <h3 className="text-xl font-bold text-[#16324f]">{title}</h3>
+                <p className="mt-3 leading-relaxed text-[#35536a]">{instructions}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#bfdbfe] bg-[#eef7ff] p-6">
           <h2 className="text-2xl font-bold text-[#16324f]">Keep a record</h2>
-          <p className="mt-3 leading-7 text-[#526b80]">
-            Save the advertisement, phone number, website, company name, date, time, names used,
-            promises made, information shared, and any confirmation numbers. Do not include
-            Medicare or Social Security numbers in an ordinary email or online complaint form.
+          <p className="mt-3 leading-relaxed text-[#35536a]">
+            Save the ad, caller’s number, sender name, dates, promises, and confirmation
+            numbers. Keep the record private. Leave account numbers, passwords, and full
+            Medicare or Social Security numbers out of ordinary emails or complaint descriptions.
           </p>
-        </div>
-      </section>
-
-      <footer className={styles.footer}>Published by Stabile USA as an independent educational resource.</footer>
+        </section>
+      </div>
     </main>
   );
 }
