@@ -1,7 +1,11 @@
 import { reviewMessage } from "/analysis.mjs";
+import { preprocessImage, readingRegions } from "./preprocess.mjs";
 
 const fileInput = document.querySelector("#document");
 const rotationInput = document.querySelector("#rotation");
+const enhancementInput = document.querySelector("#enhancement");
+const regionInput = document.querySelector("#region");
+const columnsInput = document.querySelector("#columns");
 const transcript = document.querySelector("#transcript");
 const status = document.querySelector("#status");
 const scan = document.querySelector("#scan");
@@ -69,12 +73,20 @@ function clear() {
   fileInput.value = "";
   transcript.value = "";
   findings.replaceChildren();
-  rotationInput.value = "0";
+  resetAdjustments();
   scan.disabled = false;
   status.textContent = "Image and wording cleared.";
   fileInput.focus();
 }
 
+function resetAdjustments() {
+  rotationInput.value = "0";
+  enhancementInput.value = "original";
+  regionInput.value = "full";
+  columnsInput.checked = false;
+}
+
+document.querySelector("#reset-adjustments").addEventListener("click", resetAdjustments);
 document.querySelector("#clear").addEventListener("click", clear);
 scan.addEventListener("click", async () => {
   const file = fileInput.files[0];
@@ -82,13 +94,16 @@ scan.addEventListener("click", async () => {
     status.textContent = "Choose a JPEG or PNG smaller than 5 MB.";
     return;
   }
-  transcript.value = "";
-  findings.replaceChildren();
   scan.disabled = true;
   status.textContent = "Reading image on this device…";
+  const angle = Number(rotationInput.value);
+  const enhancement = enhancementInput.value;
+  const region = regionInput.value;
+  const columns = columnsInput.checked;
   const request = {};
   run = request;
   let bitmap;
+  let canvas;
   try {
     const buffer = await file.arrayBuffer();
     const image = dimensions(buffer);
@@ -96,8 +111,7 @@ scan.addEventListener("click", async () => {
       image.width > 4096 || image.height > 4096) throw Error("image");
     if (run !== request) return;
     bitmap = await createImageBitmap(new Blob([buffer], { type: image.kind }));
-    const angle = Number(rotationInput.value);
-    const canvas = document.createElement("canvas");
+    canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = angle % 180 ? [bitmap.height, bitmap.width] : [bitmap.width, bitmap.height];
     const context = canvas.getContext("2d");
     context.fillStyle = "white";
@@ -107,6 +121,14 @@ scan.addEventListener("click", async () => {
     context.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
     bitmap.close();
     bitmap = null;
+    const processingStart = performance.now();
+    if (enhancement !== "original") {
+      const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+      preprocessImage(imageData, enhancement);
+      context.putImageData(imageData, 0, 0);
+    }
+    performance.clearMeasures("ocr-preprocessing");
+    performance.measure("ocr-preprocessing", { start: processingStart });
     if (run !== request) return;
     request.worker = await window.Tesseract.createWorker("eng", 1, {
       workerPath: "/vendor/worker.min.js",
@@ -116,9 +138,15 @@ scan.addEventListener("click", async () => {
       cacheMethod: "none",
     });
     if (run !== request) return;
-    const { data } = await request.worker.recognize(canvas);
-    if (run !== request) return;
-    transcript.value = data.text.trim().slice(0, 6000);
+    const regions = readingRegions(canvas.width, canvas.height, region, columns);
+    const paragraphs = [];
+    for (const rectangle of regions) {
+      const { data } = await request.worker.recognize(canvas, { rectangle });
+      if (run !== request) return;
+      paragraphs.push(data.text.trim());
+    }
+    transcript.value = paragraphs.filter(Boolean).join("\n\n").slice(0, 6000);
+    findings.replaceChildren();
     status.textContent = transcript.value
       ? "Wording ready. Review the result before using it."
       : "No wording found. Try a clearer image or type it directly.";
@@ -130,6 +158,7 @@ scan.addEventListener("click", async () => {
       : "The image could not be read. Try a clearer image or type the wording directly.";
   } finally {
     bitmap?.close();
+    if (canvas) canvas.width = 0;
     if (request.worker) await request.worker.terminate();
     if (run === request) {
       run = null;

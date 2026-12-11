@@ -27,6 +27,25 @@
       <option value="0">No rotation</option><option value="90">90 degrees clockwise</option>
       <option value="180">180 degrees</option><option value="270">90 degrees counterclockwise</option>
     </select>
+    <details>
+      <summary>Adjust a hard-to-read image</summary>
+      <label for="enhancement">Lighting and contrast</label>
+      <select id="enhancement">
+        <option value="original">Original tones</option>
+        <option value="contrast">Increase contrast</option>
+        <option value="lighting">Reduce uneven lighting</option>
+      </select>
+      <label for="region">Part of the upright image to read</label>
+      <select id="region">
+        <option value="full">Whole image</option>
+        <option value="center">Center with edges trimmed</option>
+        <option value="top">Top half</option><option value="bottom">Bottom half</option>
+        <option value="left">Left half</option><option value="right">Right half</option>
+      </select>
+      <label class="checkbox"><input id="columns" type="checkbox"> Read two columns, left then right</label>
+      <p>Try these settings if a photo has shadows, extra space, or two separate columns. Cropping can omit wording. Clear the adjustments and read again to compare with the original.</p>
+      <div class="buttons"><button id="reset-adjustments" type="button">Reset adjustments</button></div>
+    </details>
     <div class="buttons">
       <button id="scan" type="button">Read image</button>
       <button id="clear" type="button">Cancel and clear</button>

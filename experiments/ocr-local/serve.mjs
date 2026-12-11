@@ -8,6 +8,7 @@ const dependencyRoot = process.env.OCR_DEPENDENCIES ?? "/private/tmp/medicare-ad
 const files = new Map([
   ["/", [new URL("./index.html", import.meta.url), "text/html"]],
   ["/scanner.mjs", [new URL("./scanner.mjs", import.meta.url), "text/javascript"]],
+  ["/preprocess.mjs", [new URL("./preprocess.mjs", import.meta.url), "text/javascript"]],
   ["/shared-style.css", [new URL("../threat-intelligence/style.css", import.meta.url), "text/css"]],
   ["/vendor/tesseract.min.js", [join(dependencyRoot, "tesseract.js/dist/tesseract.min.js"), "text/javascript"]],
   ["/vendor/worker.min.js", [join(dependencyRoot, "tesseract.js/dist/worker.min.js"), "text/javascript"]],

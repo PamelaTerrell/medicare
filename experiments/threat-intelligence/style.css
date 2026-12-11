@@ -14,7 +14,7 @@ h2 { margin: 0 0 0.6em; }
 .publisher { font-size: 0.9rem; margin: 0; }
 section { background: #fff; border: 1px solid #b3c9d9; }
 label { display: block; margin-top: 0.8rem; font-weight: 650; }
-input[type="text"], select {
+input[type="text"], select, textarea {
   box-sizing: border-box;
   width: 100%;
   font: inherit;
@@ -24,6 +24,7 @@ input[type="text"], select {
   border: 1px solid #587284;
   border-radius: 0.4rem;
 }
+textarea { display: block; resize: vertical; }
 .checkbox { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; }
 .checkbox input { flex: none; inline-size: 1.15rem; block-size: 1.15rem; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
