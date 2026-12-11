@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { formatFraudAlertDate, fraudAlerts, fraudAlertsReviewedOn } from "../data/fraudAlerts.js";
 import { officialResources } from "../data/officialResources.js";
 
 const linkStyle = "font-semibold text-[#1746a2] underline underline-offset-4";
@@ -28,13 +29,14 @@ const actions = [
     text: "Practice ending a pressured call together. Keep a printed card nearby with independently verified contacts.",
     to: "/practice-a-suspicious-call",
     label: "Practice a suspicious call",
+    printCard: true,
   },
 ];
 
 const patterns = [
   {
     title: "A caller offers a replacement Medicare card",
-    text: "End the call if anyone asks for your Medicare number, bank details, or a fee to replace a card. Request a replacement through your secure Medicare account or call Medicare yourself.",
+    text: "End an unexpected call if someone asks for your Medicare number, bank details, or a fee to replace your card. If a replacement notice arrives by mail and you’re unsure about it, call Medicare yourself.",
     href: officialResources.medicareCard,
     label: "Medicare card help",
   },
@@ -69,9 +71,9 @@ export default function FraudProtectionCenter() {
         </div>
       </header>
       <div className="layout-width space-y-10 py-9 sm:py-12">
-        <section id="get-help" aria-labelledby="help-title" className="scroll-mt-24 rounded-2xl border border-[#d6ad55] bg-[#fffaeb] p-5 sm:p-7">
+        <section id="get-help" tabIndex={-1} aria-labelledby="help-title" className="scroll-mt-24 rounded-2xl border border-[#d6ad55] bg-[#fffaeb] p-5 sm:p-7">
           <h2 id="help-title" className="text-2xl font-bold">If a call or message is happening now</h2>
-          <p className="mt-2 max-w-3xl leading-7">Hang up or stop replying. Use a number you got independently. If your plan changed without your permission, call Medicare to check enrollment and ask what you can do.</p>
+          <p className="mt-2 max-w-3xl leading-7">Hang up or stop replying. Keep your Medicare number, bank details, and one-time codes private. Call Medicare using the number below if you shared information or your plan changed without your permission.</p>
           <div className="mt-3 flex flex-wrap gap-x-5">
             <a className={`inline-flex min-h-11 items-center ${linkStyle}`} href={officialResources.medicare.tel}>Call 1-800-MEDICARE</a>
             <a className={`inline-flex min-h-11 items-center ${linkStyle}`} href={officialResources.seniorMedicarePatrol.tel}>Call Senior Medicare Patrol at 1-877-808-2468</a>
@@ -81,18 +83,37 @@ export default function FraudProtectionCenter() {
         <section aria-labelledby="actions-title">
           <h2 id="actions-title" className="mb-4 text-2xl font-bold">Choose what you need help with</h2>
           <div className="grid gap-4 md:grid-cols-2">
-            {actions.map(({ title, text, to, label }) => (
+            {actions.map(({ title, text, to, label, printCard }) => (
               <article key={title} className={cardStyle}>
                 <h3 className="text-xl font-bold">{title}</h3>
                 <p className="mt-2 max-w-prose leading-7 text-[#415a70]">{text}</p>
-                <Link className={`mt-2 inline-flex min-h-11 items-center ${linkStyle}`} to={to}>{label}</Link>
+                <div className="mt-2 flex flex-wrap gap-x-5">
+                  <Link className={`inline-flex min-h-11 items-center ${linkStyle}`} to={to}>{label}</Link>
+                  {printCard && <Link className={`inline-flex min-h-11 items-center ${linkStyle}`} to="/phone-safety-card">Print the phone safety card</Link>}
+                </div>
               </article>
             ))}
           </div>
         </section>
+        <section aria-labelledby="alerts-title">
+          <h2 id="alerts-title" className="text-2xl font-bold">Fraud alerts from public agencies</h2>
+          <p className="mt-2 text-[#415a70]">Last reviewed <time dateTime={fraudAlertsReviewedOn}>{formatFraudAlertDate(fraudAlertsReviewedOn)}</time>.</p>
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+            {fraudAlerts.map(({ title, issuer, publishedOn, action, href, label }) => (
+              <li key={href} className={cardStyle}>
+                <h3 className="text-xl font-bold">{title}</h3>
+                <p className="mt-1 text-[#415a70]">{issuer} · <time dateTime={publishedOn}>{formatFraudAlertDate(publishedOn)}</time></p>
+                <p className="mt-2 max-w-prose leading-7 text-[#415a70]">{action}</p>
+                <a className={`mt-2 inline-flex min-h-11 items-center ${linkStyle}`} href={href}>{label}</a>
+              </li>
+            ))}
+          </ul>
+          <a className={`mt-3 inline-flex min-h-11 items-center ${linkStyle}`} href="https://oig.hhs.gov/fraud/consumer-alerts/">
+            View HHS Office of Inspector General consumer alerts
+          </a>
+        </section>
         <section aria-labelledby="patterns-title">
           <h2 id="patterns-title" className="text-2xl font-bold">Medicare warnings and benefit claims to check</h2>
-          <p className="mt-2 text-[#415a70]">Sources reviewed December 11, 2026.</p>
           <ul className="mt-4 space-y-4">
             {patterns.map(({ title, text, to, href, label }) => (
               <li key={title} className={cardStyle}>
@@ -103,8 +124,8 @@ export default function FraudProtectionCenter() {
               </li>
             ))}
           </ul>
-          <a className={`mt-3 inline-flex min-h-11 items-center ${linkStyle}`} href="https://oig.hhs.gov/fraud/consumer-alerts/">
-            View current HHS Office of Inspector General consumer alerts
+          <a className={`mt-3 inline-flex min-h-11 items-center ${linkStyle}`} href={officialResources.medicareMarketing}>
+            Read Medicare’s rules for plan advertising and sales
           </a>
         </section>
         <section aria-labelledby="decisions-title" className={cardStyle}>
@@ -112,7 +133,6 @@ export default function FraudProtectionCenter() {
           <p className="mt-2 max-w-3xl leading-7 text-[#415a70]">Write down the exact plan and effective date. Verify the doctors, prescriptions, and costs you depend on. Ask how the change would work with Medigap, employer or retiree insurance, Medicaid, help with Medicare costs, TRICARE, or VA benefits.</p>
           <div className="mt-2 flex flex-wrap gap-x-5">
             <Link className={`inline-flex min-h-11 items-center ${linkStyle}`} to="/check-before-you-switch#coverage">Review the coverage you want to protect</Link>
-            <Link className={`inline-flex min-h-11 items-center ${linkStyle}`} to="/phone-safety-card">Print the phone safety card</Link>
             <a className={`inline-flex min-h-11 items-center ${linkStyle}`} href={officialResources.ship.href}>Find free SHIP counseling</a>
           </div>
         </section>
