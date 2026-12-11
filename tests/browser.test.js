@@ -176,6 +176,72 @@ test("checker keeps synthetic input local, updates findings, and manages keyboar
   }
 });
 
+test("fraud center offers immediate help and leads to a private printable assessment", async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const requests = [];
+  context.on("request", (request) => requests.push(request));
+  try {
+    const center = await page.goto(origin + "/fraud-and-benefits-protection");
+    assert.equal(center.status(), 200);
+    assert.match(center.headers()["content-security-policy"], /connect-src 'none'/);
+    assert.equal(await page.getByRole("link", { name: "Call 1-800-MEDICARE" }).getAttribute("href"), "tel:+18006334227");
+    assert.equal(await page.getByRole("link", { name: /call Senior Medicare Patrol/i }).getAttribute("href"), "tel:+18778082468");
+    await page.getByRole("link", { name: "Start a private check" }).press("Enter");
+    await page.waitForURL("**/check-before-you-switch");
+    await page.waitForLoadState("networkidle");
+    const reviewStart = requests.length;
+
+    const marker = "PHASE-TWO-SYNTHETIC-PRIVATE";
+    const wording = page.getByRole("textbox", { name: "Advertisement wording" });
+    const website = page.getByRole("textbox", { name: /website shown/i });
+    await wording.fill(`A caller offered a free genetic testing kit. ${marker}`);
+    await website.fill(`https://medicare.gov@demo.example.invalid/?sample=${marker}`);
+    await page.getByText(/check the coverage you want to protect/i).press("Enter");
+    const retireeCoverage = page.getByRole("checkbox", { name: /employer, union, or retiree coverage/i });
+    await retireeCoverage.check();
+    await page.getByRole("button", { name: "View Results on Page" }).press("Enter");
+    const results = page.locator("#results");
+    await page.waitForFunction(() => document.activeElement?.id === "checker-results-title");
+    assert.match(await results.innerText(), /unexpected genetic testing offer/i);
+    assert.match(await results.innerText(), /employer or retiree coverage may change/i);
+    assert.match(await results.innerText(), /without visiting the address or using a reputation database/i);
+    assert.match(await results.getByRole("link", { name: /HHS-OIG genetic testing fraud alert/i }).getAttribute("href"), /^https:\/\/(www\.)?oig\.hhs\.gov\//);
+    assert.doesNotMatch(await results.innerText(), new RegExp(marker));
+    assert.equal(await page.locator(`a[href*="${marker}"]`).count(), 0);
+
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await wording.isVisible(), false);
+    assert.equal(await website.isVisible(), false);
+    assert.equal(await retireeCoverage.isVisible(), false);
+    assert.equal(await results.getByRole("heading", { name: /unexpected genetic testing offer/i }).isVisible(), true);
+    assert.doesNotMatch(await page.locator("body").innerText(), new RegExp(marker));
+    const pdf = await page.pdf({ format: "Letter", preferCSSPageSize: true });
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    await page.emulateMedia({ media: "screen" });
+
+    assert.deepEqual(requests.slice(reviewStart).map((request) => [request.method(), request.url()]), []);
+    assert.deepEqual(requests.filter((request) =>
+      new URL(request.url()).origin !== origin || request.method() !== "GET" || request.url().includes("/traffic-counter.js")
+    ).map((request) => [request.method(), request.url()]), []);
+    assert.deepEqual(await context.cookies(), []);
+    assert.deepEqual(await page.evaluate(async () => ({
+      local: localStorage.length,
+      session: sessionStorage.length,
+      databases: (await indexedDB.databases()).length,
+      workers: (await navigator.serviceWorker.getRegistrations()).length,
+    })), { local: 0, session: 0, databases: 0, workers: 0 });
+
+    await page.getByRole("button", { name: "Clear", exact: true }).press("Enter");
+    assert.equal(await wording.inputValue(), "");
+    assert.equal(await website.inputValue(), "");
+    assert.equal(await retireeCoverage.isChecked(), false);
+    assert.match(await results.innerText(), /fill in the tool/i);
+  } finally {
+    await context.close();
+  }
+});
+
 test("annual costs switch on January 1 and keep unsupported years distinct", async () => {
   const page = await browser.newPage({ timezoneId: "America/New_York" });
   try {
@@ -253,7 +319,9 @@ test("public pages have unique static metadata, usable no-JS content, and correc
 
     const sitemap = await page.request.get(origin + "/sitemap.xml");
     assert.match(sitemap.headers()["content-type"], /xml/);
-    assert.equal((await sitemap.text()).match(/<loc>/g).length, Object.keys(siteRoutes).length);
+    const sitemapText = await sitemap.text();
+    assert.equal(sitemapText.match(/<loc>/g).length, Object.keys(siteRoutes).length);
+    assert.match(sitemapText, /<loc>https:\/\/www\.medicarebeforeyouswitch\.com\/fraud-and-benefits-protection<\/loc>/);
     const robots = await page.request.get(origin + "/robots.txt");
     assert.match(await robots.text(), /Sitemap: https:\/\/www\.medicarebeforeyouswitch.com\/sitemap.xml/);
     const image = await page.request.get(origin + "/share-card.png");

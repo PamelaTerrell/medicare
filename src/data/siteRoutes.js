@@ -12,6 +12,11 @@ export const siteRoutes = {
     title: "Check a Medicare Ad or Message",
     description: "Review Medicare advertisements, Medicare card requests, give-backs, grocery cards, and suspicious website addresses privately in your browser.",
   },
+  "/fraud-and-benefits-protection": {
+    load: () => import("../pages/FraudProtectionCenter.jsx"),
+    title: "Medicare Fraud and Benefits Protection Center",
+    description: "Check suspicious Medicare offers, protect existing benefits, and find official help for fraud, unexpected enrollment, or information you already shared.",
+  },
   "/senior-give-back-allowance": {
     load: () => import("../pages/SeniorGiveBackAllowance.jsx"),
     title: "Medicare Give-Back Benefits and Part B Premium Reductions",

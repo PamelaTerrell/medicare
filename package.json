@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "npm run build && node --test",
-    "test:unit": "node --test tests/checker.test.js tests/medicareCosts.test.js"
+    "test:unit": "node --test tests/checker.test.js tests/fraudBenchmark.test.js tests/medicareCosts.test.js"
   },
   "dependencies": {
     "react": "^19.2.6",

@@ -12,6 +12,7 @@ npm run dev
 npm run lint
 npm run test:unit
 npm test
+node scripts/evaluate-fraud.mjs
 npm audit
 npm audit --omit=dev
 ```
@@ -22,7 +23,8 @@ npm audit --omit=dev
 
 - `src/data/siteRoutes.js` pairs each public route with its page loader, title, and description. `scripts/prerender.js` uses the same React app to generate readable HTML for each route, `404.html`, `robots.txt`, and `sitemap.xml`.
 - The client loads the matched page, hydrates the generated HTML, and loads other routes on demand. Static links and safety instructions remain readable if scripts fail or are disabled.
-- `src/pages/CheckBeforeYouSwitch.jsx` applies the educational rules in `src/lib/checker.js` to text and optional sender information in memory. Its findings use predefined descriptions, questions, and resource links. Website checks compare the submitted address structure locally.
+- The Fraud and Benefits Protection Center groups urgent help, recovery, rule-based checks, and coverage preparation. Its fraud examples point to official alerts and reporting channels.
+- `src/pages/CheckBeforeYouSwitch.jsx` applies the educational rules in `src/lib/checker.js` and `src/lib/phase2Checks.js` to text, optional sender information, and selected coverage topics in memory. Findings use predefined descriptions, questions, and resource links. Website checks parse address structure locally without visiting the site or querying a database.
 - The switching checklist builds a printable discussion guide from optional topics. The practice tool uses three fictional examples and gives feedback for each choice. Results and choices live only in the open page.
 - `src/data/officialResources.js` contains reusable official contact details. The recovery guide and official resources directory send visitors directly to the appropriate organization.
 
@@ -34,7 +36,9 @@ Vercel Web Analytics counts direct homepage visits through a dedicated worker wi
 
 The checker explains patterns and offers independently verified next steps. It neither confirms an advertisement, sender, address, or plan nor determines eligibility. Link filtering and phrase matching have limits. Keep high-risk rules covered by both positive examples and benign or protective examples.
 
-`vercel.json` defines restrictive security headers, immutable caching for hashed assets, and clean URLs. The existing Vercel domain redirect sends the bare domain to the canonical www hostname. The public site’s checkout and account controls live outside this repository. The retired `GOOGLE_SAFE_BROWSING_API_KEY` can be removed from Vercel environment settings and a local `.env.local` by the owner. Revoke the old key in Google Cloud only after checking whether another project uses it. If Vercel Web Analytics is still enabled in project settings, the owner can disable the integration there.
+The [Phase 2 evidence register](docs/phase-2-evidence.md) records source dates and separates regulatory requirements, agency guidance, and educational warnings. The [technology assessment](docs/phase-2-technology.md) records the evaluation of reputation services, domain-registration lookups, OCR, and AI processing.
+
+`vercel.json` defines restrictive security headers, immutable caching for hashed assets, and clean URLs. The existing Vercel domain redirect sends the bare domain to the canonical www hostname. The public site’s checkout and account controls live outside this repository. Keep the retired `GOOGLE_SAFE_BROWSING_API_KEY` while any eligible rollback deployment relies on it. Before removing the configuration or revoking the key, the owner should check for other consumers.
 
 ## Design choices for assistance
 

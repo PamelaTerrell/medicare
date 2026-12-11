@@ -1,4 +1,5 @@
 import { officialResources } from "../data/officialResources.js";
+import { additionalMessageRules, classifyFinding } from "./phase2Checks.js";
 
 export const messageLimit = 6000;
 export const websiteLimit = 512;
@@ -35,7 +36,7 @@ const personalInformation = {
 };
 
 const requestVerb = /\b(?:send|share|provid(?:e|ing)|giv(?:e|ing)|enter|read|tell|text|email|submit|upload|verify|confirm|need(?:s|ed)?|ask(?:ed|ing|s)? for|required)\b/;
-const identifiers = /\b(?:medicare (?:beneficiary identifier|id|(?:card )?(?:numbers?|no))|mbi|s\s?s\s?n|social security (?:numbers?|no)|(?:bank(?:ing)?|checking|savings|routing|account) (?:and (?:bank|routing|account) )?(?:numbers?|no|details|information)|bank account|credit card(?: number)?|debit card(?: number)?|password|verification code|one time code)\b/;
+const identifiers = /\b(?:medicare (?:beneficiary identifier|id|(?:card )?(?:numbers?|no))|m\s?b\s?i|s\s?s\s?n|social security (?:numbers?|no)|(?:bank(?:ing)?|checking|savings|routing|account) (?:and (?:bank|routing|account) )?(?:numbers?|no|details|information)|(?:numbers|digits) (?:printed )?(?:across|at|along|on) the bottom of (?:your|a) check|bank account|credit card(?: number)?|debit card(?: number)?|password|verification code|one time (?:code|passcode)|security code)\b/;
 const protectivePrefix = /\b(?:do not|don'?t|does not|doesn'?t|did not|didn'?t|must not|never|avoid|no need to|won'?t|will not|wouldn'?t|would not|not required to|not necessary to|doesn'?t need|does not need|would never|should not|shouldn'?t)\b(?:\s+\w+){0,5}\s*$/;
 const prohibitedRequest = /\b(?:(?:is|are|was|were) (?:not|never) required|no(?:\s+\w+){1,5}\s+(?:is|are) required)\b/;
 
@@ -44,10 +45,14 @@ function isProtective(context, matchIndex) {
 }
 
 function asksForIdentifiers(context) {
+  if (/^do not trust (?:people|callers|messages|emails|texts) who (?:say|claim|tell)\b/.test(context)) return false;
   return [...context.matchAll(new RegExp(identifiers.source, "g"))].some((identifier) => {
     // A request and an identifier should describe the same action.
-    const nearby = context.slice(Math.max(0, identifier.index - 85), identifier.index + identifier[0].length + 30);
-    return !prohibitedRequest.test(nearby) &&
+    const before = context.slice(Math.max(0, identifier.index - 85), identifier.index);
+    const after = context.slice(identifier.index + identifier[0].length, identifier.index + identifier[0].length + 30);
+    const nearby = before + identifier[0] + after;
+    return !/^(?:\s+\w+){0,2}\s+(?:is|are|was|were) (?:not|never) required\b/.test(after) &&
+      !prohibitedRequest.test(nearby) &&
       [...nearby.matchAll(new RegExp(requestVerb.source, "g"))].some((match) =>
         !isProtective(nearby, match.index)
       );
@@ -72,8 +77,8 @@ const messageRules = [
     title: "Possible unauthorized enrollment",
     priority: true,
     matches: (text) =>
-      /\b(?:enroll(?:ed|ment)?|switch(?:ed)?|signed (?:(?:you|me) )?up|(?:plan|coverage) (?:was )?changed)\b/.test(text) &&
-      /\b(?:without (?:your|my) (?:permission|consent|approval|knowledge)|(?:i|you) (?:never|did not|didn'?t) (?:agree|consent|request|authorize|sign up)|unauthori[zs]ed|automatically enrolled|already enrolled you|(?:we|they) enrolled you)\b/.test(text) &&
+      /\b(?:enroll(?:ed|ment)?|switch(?:ed)?|signed (?:(?:you|me) )?up|(?:plan|coverage) (?:just |was )?changed)\b/.test(text) &&
+      /\b(?:without (?:your|my) (?:permission|consent|approval|knowledge)|(?:i|you) (?:never|did not|didn'?t) (?:agree|consent|request|authoriz(?:e|ed)|sign up)|unauthori[zs]ed|automatically (?:enroll(?:ed)?|switch(?:ed)?)|already enrolled you|(?:we|they) enrolled you)\b/.test(text) &&
       !/\b(?:will|would|can|could|do) (?:not|never) (?:enroll|switch|sign)\b/.test(text),
     guidance: "If a message says your plan changed without your permission, call 1-800-MEDICARE to confirm your enrollment and ask about correction options. Keep the notice and dates for that call. Medicare can explain which options apply.",
     source: enrollmentHelp,
@@ -88,7 +93,8 @@ const messageRules = [
     priority: true,
     matches: (text) => {
       const claim = /\b(?:(?:calling|texting|reaching out) (?:from|on behalf of) (?:the )?(?:medicare|social security|federal government)|(?:this is|we are|we're|i am with|i'm with) (?:the )?(?:medicare|social security|federal government)|official (?:medicare|government) (?:agent|representative|office)|medicare department|state approved benefit|government (?:approved|endorsed) plan)\b/.exec(text);
-      return Boolean(claim) && !isProtective(text, claim.index);
+      return Boolean(claim) && !isProtective(text, claim.index) &&
+        !/\b(?:returning (?:the|your) call|call(?:back)? you requested)\b/.test(text);
     },
     guidance: "Verify who sent the message before calling back. Get the number independently from Medicare.gov or official plan documents. A seal, logo, or caller ID can be copied.",
     source: marketingRules,
@@ -97,7 +103,7 @@ const messageRules = [
     id: "urgency",
     title: "Pressure to act quickly",
     matches: (text) => {
-      const pressure = /\b(?:act now|limited time|deadline today|last chance|(?:call|click) (?:now|immediately)|expires (?:today|tonight)|\d+ hours? left|(?:lose|losing) your (?:benefits|coverage)|(?:enroll|sign up|apply) (?:today|immediately|by midnight))\b/.exec(text);
+      const pressure = /\b(?:act now|limited time|deadline today|last chance|(?:call|click) (?:now|immediately)|expires (?:today|tonight)|\d+ hours? left|(?:lose|losing) your (?:benefits|coverage)|(?:enroll|sign up|apply) (?:today|immediately|by midnight)|until midnight to sign|cancel (?:my|your) coverage if)\b/.exec(text);
       return Boolean(pressure) && !isProtective(text, pressure.index);
     },
     guidance: "Check the actual enrollment deadline through Medicare. You can pause to review the plan and ask what would happen to current coverage.",
@@ -152,16 +158,55 @@ const messageRules = [
 ];
 
 export function reviewMessage(value) {
-  const text = value.slice(0, messageLimit).normalize("NFKC").toLowerCase()
+  const bounded = value.slice(0, messageLimit);
+  const urls = [...bounded.matchAll(/https?:\/\/[^\s<>"“”]+/gi)].slice(0, 6);
+  const linkedFindings = urls.flatMap(([url]) => {
+    const candidate = url.replace(/[.,;!?)\]}]+$/, "");
+    const userInfo = /^https?:\/\/[^/?#]*@/i.test(candidate);
+    return reviewWebsite(candidate).findings.filter(({ id }) =>
+      id === "website-lookalike" || id === "website-private-host" || (userInfo && id === "website-structure")
+    );
+  });
+  const text = bounded.normalize("NFKC").toLowerCase()
     .replace(/[‘’]/g, "'")
+    .replace(/[\u200B-\u200D\u2060\uFEFF]/g, "")
     .replace(/\bs\.\s*s\.\s*n\.?/g, "ssn")
-    .replace(/\bi\.\s*d\.?/g, "id");
+    .replace(/\bi\.\s*d\.?/g, "id")
+    .replace(/\b(?:example of (?:scam wording|a scam)|training example|practice script|educational example)[^.!?\n"“]{0,80}["“][^"”\n]{1,500}["”]/g, " ")
+    .replace(/https?:\/\/[^\s<>"“”]+/gi, " ");
   const contexts = text
-    .split(/[!?;\n]+|\.(?!\d)|\b(?:but|however|instead)\b/)
+    .split(/[!?;\n]+|\.(?!\d)|,\s*(?=please\b)|\b(?:but|however|instead)\b/)
     .map((part) => part.replace(/[^\p{L}\p{N}'$.]+/gu, " ").trim());
-  return messageRules
-    .filter((rule) => contexts.some(rule.matches))
-    .map(({ id, title, guidance, priority, question, source }) => ({ id, title, guidance, priority, question, source }));
+  const educationalQuote = /\b(?:training|workshop|(?:sample|practice|educational) (?:script|example)|news report|lesson)\b[^.!?\n]{0,90}[:“"]/.test(text);
+  const requestedCard = /\bi (?:ordered|requested|asked for) (?:a |my )?(?:replacement |new )?medicare card\b/.test(text);
+  const contextualMatches = (rule) => {
+    if (educationalQuote && ["government", "personal-information", "card-replacement"].includes(rule.id)) {
+      const outsideExample = text.replace(/["“][^"”\n]*["”]/g, " ");
+      if (outsideExample !== text && !contexts.some((context) => outsideExample.includes(context) && rule.matches(context))) return false;
+    }
+    if (rule.id === "card-replacement" && requestedCard) {
+      return contexts.some((context) => requestVerb.test(context) && rule.matches(context));
+    }
+    if (contexts.some(rule.matches)) return true;
+    return contexts.some((context, index) => {
+      const pair = `${context} ${contexts[index + 1] ?? ""}`;
+      if (rule.id === "enrollment") {
+        return /\b(?:new (?:plan|insurance) card (?:just )?arrived|moved me to (?:a )?(?:different|another) (?:carrier|plan))\b/.test(context) &&
+          /\b(?:i never (?:signed|agreed)|i only asked for (?:information|a brochure))\b/.test(pair);
+      }
+      return rule.category === "coverage" &&
+        /\b(?:cancel|drop|switch|change) (?:your |my )?(?:part [bd]|medicare coverage)\b/.test(context) &&
+        rule.matches(pair);
+    });
+  };
+  const wordingFindings = [...messageRules, ...additionalMessageRules]
+    .filter(contextualMatches)
+    .map(({ id, title, guidance, priority, question, source, category }) =>
+      classifyFinding({ id, title, guidance, priority, question, source, category })
+    );
+  return [...new Map([...wordingFindings, ...linkedFindings.map(classifyFinding)].map((finding) =>
+    [finding.id, finding]
+  )).values()];
 }
 
 const officialDomains = ["medicare.gov", "cms.gov", "ssa.gov", "hhs.gov", "medicaid.gov"];
@@ -193,6 +238,20 @@ export function reviewWebsite(value) {
     return { malformed: true, findings: [formatFinding] };
   }
   const host = url.hostname.replace(/\.$/, "");
+  const privateHost = /^(?:localhost|.+\.localhost|.+\.local|.+\.internal|.+\.home\.arpa)$/.test(host) ||
+    /^(?:0|10|127|169\.254|172\.(?:1[6-9]|2\d|3[01])|192\.168)\.\d/.test(host) ||
+    /^\[(?:::1\]|::\]|f[cd][0-9a-f]{2}:|fe[89ab][0-9a-f]:)/.test(host);
+  if (privateHost) {
+    return { malformed: false, findings: [classifyFinding({
+      id: "website-private-host",
+      title: "Address points to a local or private network",
+      guidance: "This kind of address is not a public website name. Do not use it to verify a Medicare offer. Open an independently verified public website instead.",
+    }), {
+      id: "website-structure",
+      title: "Address uses a local network name or number",
+      guidance: "Enter a public website name if you have one.",
+    }] };
+  }
   if (!host || (!host.startsWith("[") && (!host.includes(".") || host.split(".").some((label) =>
     !/^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)
   )))) {
@@ -221,13 +280,18 @@ export function reviewWebsite(value) {
 
   const official = officialDomains.some((domain) => matchesDomain(host, domain));
   const visuallyUnusual = host.includes("xn--") || /[^\p{ASCII}]/u.test(authority);
-  const governmentLike = /(?:medic[4a]r[e3]|med1care|medlcare|medicaer|medcar[e3]|medcare|medicare|medicaid|hhs[.-]|cms[.-]|ssa[.-]|social[-.]?security|(?:^|[.-])gov(?:t)?[.-])/.test(host);
+  const confusables = { а: "a", е: "e", і: "i", о: "o", с: "c" };
+  const visibleAuthority = authority.normalize("NFKC").toLowerCase().replace(/[аеіос]/gu, (letter) => confusables[letter]);
+  const governmentTerms = /(?:medic[4a]r[e3]|med1care|medlcare|medicaer|medcar[e3]|medcare|medicare|medicaid|hhs[.-]|cms[.-]|ssa[.-]|social[-.]?security|(?:^|[.-])gov(?:t)?[.-])/;
+  const governmentLike = governmentTerms.test(host) || governmentTerms.test(visibleAuthority);
   if (visuallyUnusual || (!official && governmentLike)) {
     findings.push({
       id: "website-lookalike",
-      title: "Government-like or visually similar website name",
-      priority: true,
-      guidance: "A public agency’s name can appear inside another organization’s domain. Independently open the official address, such as Medicare.gov or SSA.gov, before sharing information.",
+      title: governmentLike ? "Government-like or visually similar website name" : "Website name uses international characters",
+      priority: governmentLike,
+      guidance: governmentLike
+        ? "A public agency’s name can appear inside another organization’s domain. Independently open the official address, such as Medicare.gov or SSA.gov, before sharing information."
+        : "Many international domain names are legitimate. Similar-looking characters can still make an address difficult to verify, so use the organization’s independently published website.",
     });
   } else if (official && !unusualStructure && url.protocol === "https:") {
     findings.push({

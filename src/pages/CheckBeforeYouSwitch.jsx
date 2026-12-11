@@ -12,6 +12,7 @@ import {
   sourceTypes,
   websiteLimit,
 } from "../lib/checker.js";
+import { classifyFinding, coverageTopics, findingLabels, reviewCoverage } from "../lib/phase2Checks.js";
 
 const emptyReview = {
   message: "",
@@ -36,13 +37,17 @@ export default function CheckBeforeYouSwitch() {
   const [values, setValues] = useState(emptyReview);
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState("");
+  const [selectedCoverage, setSelectedCoverage] = useState([]);
   const messageRef = useRef(null);
   const resultsHeadingRef = useRef(null);
 
   const websiteReview = reviewWebsite(values.website);
+  const websiteFindings = websiteReview.findings.some(({ id }) => id === "website-private-host")
+    ? websiteReview.findings.filter(({ id }) => id !== "website-structure")
+    : websiteReview.findings;
   const findingsById = new Map(
-    [...reviewMessage(values.message), ...reviewSender(values), ...websiteReview.findings].map(
-      (finding) => [finding.id, finding]
+    [...reviewMessage(values.message), ...reviewSender(values), ...websiteFindings, ...reviewCoverage(selectedCoverage)].map(
+      (finding) => [finding.id, classifyFinding(finding)]
     )
   );
   const findings = [...findingsById.values()].sort((first, second) =>
@@ -50,7 +55,7 @@ export default function CheckBeforeYouSwitch() {
   );
   const questions = [...new Set(findings.map(({ question }) => question).filter(Boolean))];
   const needsImmediateAction = findings.some(({ priority }) => priority);
-  const hasInput = Object.entries(values).some(([field, value]) =>
+  const hasInput = selectedCoverage.length > 0 || Object.entries(values).some(([field, value]) =>
     value.trim() && value !== emptyReview[field]
   );
   const invalidWebsite = submitted && websiteReview.malformed;
@@ -76,6 +81,7 @@ export default function CheckBeforeYouSwitch() {
 
   function clear() {
     setValues(emptyReview);
+    setSelectedCoverage([]);
     setSubmitted(false);
     setStatus("Entries and results cleared.");
     messageRef.current.focus({ preventScroll: true });
@@ -95,6 +101,9 @@ export default function CheckBeforeYouSwitch() {
             <a href="#tool" className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">Start a private check</a>
             <Link to="/already-shared-information" className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">
               I already shared information
+            </Link>
+            <Link to="/fraud-and-benefits-protection" className="inline-flex min-h-11 items-center font-semibold text-white underline underline-offset-4">
+              Fraud and Benefits Protection Center
             </Link>
           </div>
         </div>
@@ -131,7 +140,7 @@ export default function CheckBeforeYouSwitch() {
             </div>
             <label htmlFor="checker-message" className="mt-6 block font-bold">Advertisement wording</label>
             <p id="checker-message-help" className="mt-1 text-sm leading-6 text-[#415a70]">
-              Paste or describe only the suspicious wording. You can enter up to 6,000 characters.
+              Paste or describe only the suspicious wording from a call, ad, email, or text. You can enter up to 6,000 characters.
             </p>
             <textarea
               disabled={!isReady}
@@ -222,6 +231,30 @@ export default function CheckBeforeYouSwitch() {
               </div>
             </details>
 
+            <details id="coverage" className="mt-6 scroll-mt-24 rounded-2xl border border-[#cbdce9] p-4">
+              <summary className="cursor-pointer rounded font-bold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1d4ed8]">
+                Check the coverage you want to protect <span className="font-normal">(optional)</span>
+              </summary>
+              <fieldset className="mt-4 space-y-2">
+                <legend className="mb-2 leading-7 text-[#415a70]">Select any coverage or assistance you want to ask about before switching.</legend>
+                {coverageTopics.map(({ id, label }) => (
+                  <label key={id} className="flex min-h-11 items-center gap-3">
+                    <input
+                      type="checkbox"
+                      disabled={!isReady}
+                      checked={selectedCoverage.includes(id)}
+                      className="size-5 shrink-0 accent-[#1746a2]"
+                      onChange={({ target }) => {
+                        setSelectedCoverage((previous) => target.checked ? [...previous, id] : previous.filter((value) => value !== id));
+                        if (submitted) setStatus("Results updated for the current entries.");
+                      }}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </fieldset>
+            </details>
+
             <div className="mt-6 flex flex-wrap gap-3">
               <button type="button" className={`${buttonStyle} ${primaryButton} disabled:opacity-55`} disabled={!isReady || !hasInput} onClick={showResults}>
                 View Results on Page
@@ -243,7 +276,7 @@ export default function CheckBeforeYouSwitch() {
             What to verify
           </h2>
           <p className="mt-2 max-w-3xl leading-7 text-[#415a70]">
-            These findings can help you decide what to check. The tool cannot verify a sender, website, plan, or your eligibility.
+            Findings describe warning signs, claims to verify, and coverage questions. The tool cannot verify a sender, plan, or individual eligibility. It checks website structure without visiting the address or using a reputation database.
           </p>
           {!hasInput && (
             <p className="mt-5 rounded-xl bg-[#eef6fc] p-4">Fill in the tool above to begin.</p>
@@ -262,6 +295,7 @@ export default function CheckBeforeYouSwitch() {
                 <div className="mt-5 grid gap-4 md:grid-cols-2 print:block">
                   {findings.map((finding) => (
                     <article key={finding.id} className={`rounded-2xl border p-4 print:mb-4 print:break-inside-avoid ${finding.priority ? "border-[#e5afa9] bg-[#fff6f6]" : "border-[#cbdce9] bg-white"}`}>
+                      <p className="mb-1 text-sm font-semibold text-[#415a70]">{findingLabels[finding.category]}</p>
                       <h3 className="text-lg font-bold">{finding.title}</h3>
                       <p className="mt-2 leading-7 text-[#415a70]">{finding.guidance}</p>
                       {finding.source && <a href={finding.source.href} className={`${linkStyle} mt-3 inline-block`}>{finding.source.label}</a>}

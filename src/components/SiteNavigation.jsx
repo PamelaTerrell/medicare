@@ -98,6 +98,7 @@ export function SiteFooter() {
           <Link to="/#topics">Explore the guides</Link>
           <Link to="/#disclaimer">About this site</Link>
           <Link to="/privacy-and-editorial">Privacy and sources</Link>
+          <Link to="/fraud-and-benefits-protection">Fraud and Benefits Protection Center</Link>
           <Link to="/#support">Support this project</Link>
         </nav>
       </div>
