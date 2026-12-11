@@ -305,7 +305,9 @@ test("public pages reflow at mobile, tablet, and desktop widths and the safety c
 test("mobile menu, skip link, and cross-page anchors work from the keyboard", async () => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   try {
-    await page.goto(origin + "/", { waitUntil: "networkidle" });
+    const homeHydrated = page.waitForEvent("worker", (worker) => worker.url() === origin + "/traffic-counter.js");
+    await page.goto(origin + "/");
+    await homeHydrated;
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "Skip to main content");
     await page.keyboard.press("Enter");
