@@ -83,7 +83,7 @@ try {
     }, { expiresAt: fixtureFeed.expiresAt, updatedAt: fixtureFeed.updatedAt, now: fixtureTime, fixtureURL: fixtureFeed.urls[0] });
 
     await context.setOffline(true);
-    const address = page.getByLabel("Website address");
+    const address = page.getByRole("textbox", { name: "Website address", exact: true });
     await address.fill("https://benefits-center.invalid/claim");
     await address.press("Enter");
     await page.getByText("Exact match in the fictional demonstration feed").waitFor();
