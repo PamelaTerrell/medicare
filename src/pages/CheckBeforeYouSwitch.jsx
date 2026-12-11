@@ -140,7 +140,7 @@ export default function CheckBeforeYouSwitch() {
             </div>
             <label htmlFor="checker-message" className="mt-6 block font-bold">Advertisement wording</label>
             <p id="checker-message-help" className="mt-1 text-sm leading-6 text-[#415a70]">
-              Paste or describe only the suspicious wording from a call, ad, email, or text. You can enter up to 6,000 characters.
+              Paste or describe only the suspicious wording from a call, ad, email, or text. The checker covers English and some common Spanish warning patterns. You can enter up to 6,000 characters.
             </p>
             <textarea
               disabled={!isReady}

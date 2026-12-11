@@ -15,6 +15,7 @@ const allowedSourceDomains = new Set([
   "oig.hhs.gov",
   "www.oig.hhs.gov",
   "consumer.ftc.gov",
+  "consumidor.ftc.gov",
   "content.naic.org",
   "smpresource.org",
   "www.shiphelp.org",

@@ -1,5 +1,7 @@
 import { officialResources } from "../data/officialResources.js";
 import { additionalMessageRules, classifyFinding } from "./phase2Checks.js";
+import { concealedAddress, resemblesGovernment, restoreAddress } from "./domainSignals.js";
+import { spanishWarningIds, spanishWarningSource } from "./spanishSignals.js";
 
 export const messageLimit = 6000;
 export const websiteLimit = 512;
@@ -39,6 +41,7 @@ const requestVerb = /\b(?:send|share|provid(?:e|ing)|giv(?:e|ing)|enter|read|tel
 const identifiers = /\b(?:medicare (?:beneficiary identifier|id|(?:card )?(?:numbers?|no))|m\s?b\s?i|s\s?s\s?n|social security (?:numbers?|no)|(?:bank(?:ing)?|checking|savings|routing|account) (?:and (?:bank|routing|account) )?(?:numbers?|no|details|information)|(?:numbers|digits) (?:printed )?(?:across|at|along|on) the bottom of (?:your|a) check|bank account|credit card(?: number)?|debit card(?: number)?|password|verification code|one time (?:code|passcode)|security code)\b/;
 const protectivePrefix = /\b(?:do not|don'?t|does not|doesn'?t|did not|didn'?t|must not|never|avoid|no need to|won'?t|will not|wouldn'?t|would not|not required to|not necessary to|doesn'?t need|does not need|would never|should not|shouldn'?t)\b(?:\s+\w+){0,5}\s*$/;
 const prohibitedRequest = /\b(?:(?:is|are|was|were) (?:not|never) required|no(?:\s+\w+){1,5}\s+(?:is|are) required)\b/;
+const linkWording = /\b(?:https?|hxxps?)(?::|\[:\])\/\/[^\s<>"“”]+|\b[\p{L}\p{N}-]+(?:\[\.\]|\(\.\)|\[dot\]|\(dot\))[^\s<>"“”]+/giu;
 
 function isProtective(context, matchIndex) {
   return protectivePrefix.test(context.slice(Math.max(0, matchIndex - 70), matchIndex));
@@ -65,6 +68,10 @@ const messageRules = [
     title: "Unexpected Medicare card replacement",
     priority: true,
     matches: (text) => {
+      const recall = /\b(?:(?:medicare cards?|red white and blue (?:card|identification)) (?:\w+ ){0,4}(?:recall(?:ed)?|expir(?:e[ds]?|ing|ation)|invalid|deactivat(?:ed|ion)|no longer valid)|recall(?:ed|ing)? (?:\w+ ){0,4}medicare cards?)\b/.exec(text);
+      if (recall && !isProtective(text, recall.index) &&
+        !/\b(?:not|never|won't) (?:\w+ ){0,4}(?:recall(?:ed)?|expir(?:e[ds]?|ing)|invalid|deactivat(?:ed|ion))\b/.test(text) &&
+        !/\b(?:scam (?:alert|warning)|fraud (?:alert|warning)|scammers? (?:may|might|often|falsely)|if (?:someone|a caller) (?:claims|says))\b/.test(text)) return true;
       const offer = /\b(?:(?:new|updated|replacement|renewed|plastic|chip) medicare cards?|medicare cards? (?:replacement|renewal|upgrade)|(?:replac(?:e|ing)|renew(?:ing)?|upgrad(?:e|ing)|activat(?:e|ing)|reissu(?:e|ing))(?:\s+\w+){0,4}\s+medicare cards?)\b/.exec(text);
       return Boolean(offer) && !isProtective(text, offer.index) &&
         !/\b(?:how (?:do|can) i|where (?:do|can) i|i (?:need|want) to|i (?:asked for|requested|ordered)|(?:is|are) not (?:being )?(?:issued|sent|mailed))\b/.test(text);
@@ -159,12 +166,13 @@ const messageRules = [
 
 export function reviewMessage(value) {
   const bounded = value.slice(0, messageLimit);
-  const urls = [...bounded.matchAll(/https?:\/\/[^\s<>"“”]+/gi)].slice(0, 6);
+  const urls = [...bounded.matchAll(linkWording)].slice(0, 6);
   const linkedFindings = urls.flatMap(([url]) => {
     const candidate = url.replace(/[.,;!?)\]}]+$/, "");
-    const userInfo = /^https?:\/\/[^/?#]*@/i.test(candidate);
+    const userInfo = /^https?:\/\/[^/?#]*@/i.test(restoreAddress(candidate));
     return reviewWebsite(candidate).findings.filter(({ id }) =>
-      id === "website-lookalike" || id === "website-private-host" || (userInfo && id === "website-structure")
+      id === "website-lookalike" || id === "website-private-host" ||
+        ((userInfo || concealedAddress.test(candidate)) && id === "website-structure")
     );
   });
   const text = bounded.normalize("NFKC").toLowerCase()
@@ -173,7 +181,7 @@ export function reviewMessage(value) {
     .replace(/\bs\.\s*s\.\s*n\.?/g, "ssn")
     .replace(/\bi\.\s*d\.?/g, "id")
     .replace(/\b(?:example of (?:scam wording|a scam)|training example|practice script|educational example)[^.!?\n"“]{0,80}["“][^"”\n]{1,500}["”]/g, " ")
-    .replace(/https?:\/\/[^\s<>"“”]+/gi, " ");
+    .replace(linkWording, " ");
   const contexts = text
     .split(/[!?;\n]+|\.(?!\d)|,\s*(?=please\b)|\b(?:but|however|instead)\b/)
     .map((part) => part.replace(/[^\p{L}\p{N}'$.]+/gu, " ").trim());
@@ -199,11 +207,14 @@ export function reviewMessage(value) {
         rule.matches(pair);
     });
   };
-  const wordingFindings = [...messageRules, ...additionalMessageRules]
-    .filter(contextualMatches)
-    .map(({ id, title, guidance, priority, question, source, category }) =>
-      classifyFinding({ id, title, guidance, priority, question, source, category })
-    );
+  const spanish = spanishWarningIds(text);
+  const wordingFindings = [...messageRules, ...additionalMessageRules].flatMap((rule) => {
+    const { id, title, guidance, priority, question, source, category } = rule;
+    if (contextualMatches(rule)) return [classifyFinding({ id, title, guidance, priority, question, source, category })];
+    if (spanish.has(id)) return [classifyFinding({ id, title, guidance, priority, question,
+      source: id === "enrollment" ? source : spanishWarningSource, category })];
+    return [];
+  });
   return [...new Map([...wordingFindings, ...linkedFindings.map(classifyFinding)].map((finding) =>
     [finding.id, finding]
   )).values()];
@@ -222,11 +233,13 @@ const formatFinding = {
 };
 
 export function reviewWebsite(value) {
-  const input = value.trim();
-  if (!input) return { malformed: false, findings: [] };
-  if (input.length > websiteLimit || /[\s\\\p{Cc}]/u.test(input)) {
+  const original = value.trim();
+  if (!original) return { malformed: false, findings: [] };
+  if (original.length > websiteLimit || /[\s\\\p{Cc}]/u.test(original)) {
     return { malformed: true, findings: [formatFinding] };
   }
+  const concealed = concealedAddress.test(original);
+  const input = concealed ? restoreAddress(original) : original;
 
   const hasScheme = /^https?:\/\//i.test(input);
   const authority = /^(?:https?:\/\/)?([^/?#]*)/i.exec(input)[1];
@@ -259,14 +272,16 @@ export function reviewWebsite(value) {
   }
 
   const findings = [];
-  const unusualStructure = url.username || url.password || url.port || /[?#]/.test(input) ||
+  const unusualStructure = concealed || url.username || url.password || url.port || /[?#]/.test(input) ||
     url.pathname !== "/" || /[%@]/.test(authority) || host.startsWith("[") || /^[\d.]+$/.test(host);
 
   if (unusualStructure) {
     findings.push({
       id: "website-structure",
-      title: "Website contains more than a public hostname",
-      guidance: "An address can contain a path, sign-in details, private codes, a nonstandard port, or an address made of numbers. Use the plain public domain here and open an official website from an independent source.",
+      title: concealed ? "Website address uses disguised punctuation or spelling" : "Website contains more than a public hostname",
+      guidance: concealed
+        ? "Someone may disguise an address to keep it from opening automatically. A disguised address cannot verify who sent it. Use a trusted public website you found independently."
+        : "An address can contain a path, sign-in details, private codes, a nonstandard port, or an address made of numbers. Use the plain public domain here and open an official website from an independent source.",
     });
   }
 
@@ -280,10 +295,7 @@ export function reviewWebsite(value) {
 
   const official = officialDomains.some((domain) => matchesDomain(host, domain));
   const visuallyUnusual = host.includes("xn--") || /[^\p{ASCII}]/u.test(authority);
-  const confusables = { а: "a", е: "e", і: "i", о: "o", с: "c" };
-  const visibleAuthority = authority.normalize("NFKC").toLowerCase().replace(/[аеіос]/gu, (letter) => confusables[letter]);
-  const governmentTerms = /(?:medic[4a]r[e3]|med1care|medlcare|medicaer|medcar[e3]|medcare|medicare|medicaid|hhs[.-]|cms[.-]|ssa[.-]|social[-.]?security|(?:^|[.-])gov(?:t)?[.-])/;
-  const governmentLike = governmentTerms.test(host) || governmentTerms.test(visibleAuthority);
+  const governmentLike = resemblesGovernment(host, authority);
   if (visuallyUnusual || (!official && governmentLike)) {
     findings.push({
       id: "website-lookalike",

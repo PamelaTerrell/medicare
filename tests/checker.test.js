@@ -129,3 +129,23 @@ test("an official-looking spelling normalized by the browser still gets a local 
   assert.equal(reviewWebsite("https:////medicare.gov").malformed, true);
   assert.ok(reviewWebsite("https://@medicare.gov").findings.some(({ id }) => id === "website-structure"));
 });
+
+test("card recall and supported Spanish requests are distinct from protective language", () => {
+  assert.ok(messageIds("Your Medicare card will expire. Call to renew your card.").includes("card-replacement"));
+  assert.ok(!messageIds("Your Medicare card is not expiring.").includes("card-replacement"));
+  assert.ok(!messageIds("Fraud warning: If a caller claims your Medicare card has expired, hang up.").includes("card-replacement"));
+  assert.deepEqual(messageIds("Nunca comparta su número de Medicare por teléfono."), []);
+  assert.ok(messageIds("Nos comunicamos para renovar su tarjeta de Medicare. Envíenos su número de Medicare.")
+    .includes("personal-information"));
+});
+
+test("disguised and equivalent Unicode hostnames produce stable local warnings", () => {
+  assert.deepEqual(websiteIds("hxxps[:]//medicrae[.]example.invalid"), ["website-structure", "website-lookalike"]);
+  assert.ok(messageIds("Open hxxps[:]//medicrae[.]example.invalid accordingly.").includes("website-lookalike"));
+  const unicode = "https://mеdicare.example.invalid";
+  const encoded = new URL(unicode).href;
+  assert.equal(reviewWebsite(unicode).findings.at(-1).priority, true);
+  assert.equal(reviewWebsite(encoded).findings.at(-1).priority, true);
+  assert.equal(reviewWebsite("https://bücher.example.invalid").findings.at(-1).priority, false);
+  assert.deepEqual(websiteIds("https://medicate.example.invalid"), []);
+});
