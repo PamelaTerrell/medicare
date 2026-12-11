@@ -4,7 +4,10 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
 const configuration = JSON.parse(await readFile(new URL("./vercel.json", import.meta.url), "utf8"));
-const securityHeaders = Object.fromEntries(configuration.headers[0].headers.map(({ key, value }) => [key, value]));
+const headerRules = configuration.headers.map(({ source, headers }) => ({
+  path: new RegExp(`^${source}$`),
+  headers,
+}));
 
 export default defineConfig(({ isPreview }) => ({
   appType: isPreview ? "mpa" : "spa",
@@ -14,6 +17,15 @@ export default defineConfig(({ isPreview }) => ({
     {
       name: "static-404-preview",
       configurePreviewServer(server) {
+        server.middlewares.use((req, res, next) => {
+          const { pathname } = new URL(req.url, "http://localhost");
+          for (const rule of headerRules) {
+            if (!rule.path.test(pathname)) continue;
+            for (const { key, value } of rule.headers) res.setHeader(key, value);
+          }
+          next();
+        });
+
         return () => {
           server.middlewares.use(async (req, res, next) => {
             if (!["GET", "HEAD"].includes(req.method) || !req.headers.accept?.includes("text/html")) {
@@ -28,7 +40,6 @@ export default defineConfig(({ isPreview }) => ({
             }
             const page = await readFile(new URL("./dist/404.html", import.meta.url));
             res.setHeader("Content-Type", "text/html; charset=utf-8");
-            for (const [key, value] of Object.entries(securityHeaders)) res.setHeader(key, value);
             res.statusCode = 404;
             res.end(req.method === "HEAD" ? undefined : page);
           });
@@ -36,5 +47,4 @@ export default defineConfig(({ isPreview }) => ({
       },
     },
   ],
-  preview: { headers: securityHeaders },
 }));

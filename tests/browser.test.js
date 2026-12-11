@@ -36,6 +36,56 @@ const existingRoutes = {
   "/phone-safety-card": /stop. do not rush/i,
 };
 
+test("homepage measurement is isolated from the checker and respects browser privacy signals", async () => {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    const frameResponse = page.waitForResponse((response) => response.url() === origin + "/traffic-counter");
+    const measurement = page.waitForRequest((request) => request.url() === origin + "/_vercel/insights/view");
+    const home = await page.goto(origin + "/?token=synthetic-landing-token");
+    assert.match(home.headers()["content-security-policy"], /connect-src 'none'/);
+    assert.equal(home.headers()["referrer-policy"], "no-referrer");
+    const frame = page.locator('iframe[title="Aggregate homepage traffic"]');
+    assert.equal(await frame.getAttribute("sandbox"), "allow-scripts");
+    assert.equal(await frame.getAttribute("referrerpolicy"), "no-referrer");
+    const response = await frameResponse;
+    assert.equal(response.status(), 200);
+    assert.match(response.headers()["x-robots-tag"], /noindex/);
+    assert.match(response.headers()["content-security-policy"], /sandbox allow-scripts/);
+    assert.equal(response.request().headers().referer, undefined);
+    assert.equal(new URL(response.url()).search, "");
+    const view = await measurement;
+    assert.equal(view.method(), "POST");
+    assert.deepEqual(JSON.parse(view.postData()), { o: origin + "/", dp: "/" });
+    assert.equal((await view.allHeaders()).referer ?? "", "");
+    await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Check an ad" }).click();
+    await page.waitForURL(origin + "/check-before-you-switch");
+    await frame.waitFor({ state: "detached" });
+    const checker = await page.reload();
+    assert.match(checker.headers()["content-security-policy"], /connect-src 'none'/);
+    assert.doesNotMatch(checker.headers()["content-security-policy"], /frame-src/);
+    assert.equal(await frame.count(), 0);
+  } finally {
+    await context.close();
+  }
+
+  for (const [signal, value] of [["globalPrivacyControl", true], ["doNotTrack", "1"]]) {
+    const page = await browser.newPage();
+    try {
+      await page.addInitScript(({ signal, value }) => {
+        Object.defineProperty(navigator, signal, { value });
+      }, { signal, value });
+      await page.goto(origin + "/");
+      // A client-side link confirms hydration before checking that the counter was skipped.
+      await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Check an ad" }).waitFor();
+      await page.waitForLoadState("networkidle");
+      assert.equal(await page.locator('iframe[title="Aggregate homepage traffic"]').count(), 0);
+    } finally {
+      await page.close();
+    }
+  }
+});
+
 test("existing routes render directly and the homepage anchors resolve", async () => {
   const page = await browser.newPage();
   try {

@@ -15,7 +15,13 @@ export default function PrivacyAndEditorial() {
           <section id="privacy">
             <h2 className="section-title">What stays in your browser</h2>
             <p>The ad checker processes your text and sender details in the open page. The switching checklist uses selections you make in the page. The tools do not send these inputs to a server or save them in site storage. Clear the tool or close the page to discard the entries. Keep Medicare numbers, passwords, private links, and medical or financial details out of the tools.</p>
-            <p>The site has no registration, advertising trackers, or third-party analytics. Hosting infrastructure may process standard connection information needed to serve pages. Your browser may keep history or a copy you choose to print or save.</p>
+            <p>The site has no registration or advertising trackers. Hosting infrastructure may process standard connection information needed to serve pages. Your browser may keep history or a copy you choose to print or save.</p>
+          </section>
+
+          <section id="traffic-measurement">
+            <h2 className="section-title">Aggregate homepage traffic</h2>
+            <p>We use Vercel Web Analytics to count visits that start on the homepage. The counter sends a fixed homepage address without query parameters or referrers. The counter runs separately from the tools and does not receive checker entries, submitted websites, results, or checklist answers. It skips counting when your browser signals Global Privacy Control or Do Not Track.</p>
+            <p>Vercel uses standard connection and browser information to estimate aggregate traffic, device types, and general location. The counter does not set analytics cookies. <a className="text-link" href="https://vercel.com/docs/analytics/privacy-policy" rel="noreferrer">Read Vercel’s Web Analytics privacy information</a>.</p>
           </section>
 
           <section id="external-links">
