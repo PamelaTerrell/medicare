@@ -1,4 +1,5 @@
 import { officialResources } from "../data/officialResources.js";
+import { contextualSignalIds } from "./contextualSignals.js";
 import { additionalMessageRules, classifyFinding } from "./phase2Checks.js";
 import { concealedAddress, resemblesGovernment, restoreAddress } from "./domainSignals.js";
 import { spanishWarningIds, spanishWarningSource } from "./spanishSignals.js";
@@ -41,7 +42,7 @@ const requestVerb = /\b(?:send|share|provid(?:e|ing)|giv(?:e|ing)|enter|read|tel
 const identifiers = /\b(?:medicare (?:beneficiary identifier|id|(?:card )?(?:numbers?|no))|m\s?b\s?i|s\s?s\s?n|social security (?:numbers?|no)|(?:bank(?:ing)?|checking|savings|routing|account) (?:and (?:bank|routing|account) )?(?:numbers?|no|details|information)|(?:numbers|digits) (?:printed )?(?:across|at|along|on) the bottom of (?:your|a) check|bank account|credit card(?: number)?|debit card(?: number)?|password|verification code|one time (?:code|passcode)|security code)\b/;
 const protectivePrefix = /\b(?:do not|don'?t|does not|doesn'?t|did not|didn'?t|must not|never|avoid|no need to|won'?t|will not|wouldn'?t|would not|not required to|not necessary to|doesn'?t need|does not need|would never|should not|shouldn'?t)\b(?:\s+\w+){0,5}\s*$/;
 const prohibitedRequest = /\b(?:(?:is|are|was|were) (?:not|never) required|no(?:\s+\w+){1,5}\s+(?:is|are) required)\b/;
-const linkWording = /\b(?:https?|hxxps?)(?::|\[:\])\/\/[^\s<>"“”]+|\b[\p{L}\p{N}-]+(?:\[\.\]|\(\.\)|\[dot\]|\(dot\))[^\s<>"“”]+/giu;
+const linkWording = /\b(?:(?:https?|hxxps?)(?::|\[:\])\/\/|https?(?::|%3a)%2f%2f)[^\s<>"“”]+|\b[\p{L}\p{N}-]+(?:\[\.\]|\(\.\)|\[dot\]|\(dot\)|\{dot\}|%2e)[^\s<>"“”]+/giu;
 
 function isProtective(context, matchIndex) {
   return protectivePrefix.test(context.slice(Math.max(0, matchIndex - 70), matchIndex));
@@ -74,7 +75,7 @@ const messageRules = [
         !/\b(?:scam (?:alert|warning)|fraud (?:alert|warning)|scammers? (?:may|might|often|falsely)|if (?:someone|a caller) (?:claims|says))\b/.test(text)) return true;
       const offer = /\b(?:(?:new|updated|replacement|renewed|plastic|chip) medicare cards?|medicare cards? (?:replacement|renewal|upgrade)|(?:replac(?:e|ing)|renew(?:ing)?|upgrad(?:e|ing)|activat(?:e|ing)|reissu(?:e|ing))(?:\s+\w+){0,4}\s+medicare cards?)\b/.exec(text);
       return Boolean(offer) && !isProtective(text, offer.index) &&
-        !/\b(?:how (?:do|can) i|where (?:do|can) i|i (?:need|want) to|i (?:asked for|requested|ordered)|(?:is|are) not (?:being )?(?:issued|sent|mailed))\b/.test(text);
+        !/\b(?:how (?:do|can) i|where (?:do|can) i|i (?:need|want) to|i (?:asked for|requested|ordered)|as (?:you |i )?requested|you (?:already )?(?:asked for|requested|ordered) (?:a |your |the )?(?:new |replacement )?medicare card|(?:is|are) not (?:being )?(?:issued|sent|mailed))\b/.test(text);
     },
     guidance: "If this offer reached you unexpectedly, leave the message or call. To replace a lost or damaged card, use your secure Medicare account or call Medicare directly.",
     source: medicareCard,
@@ -172,7 +173,7 @@ export function reviewMessage(value) {
     const userInfo = /^https?:\/\/[^/?#]*@/i.test(restoreAddress(candidate));
     return reviewWebsite(candidate).findings.filter(({ id }) =>
       id === "website-lookalike" || id === "website-private-host" ||
-        ((userInfo || concealedAddress.test(candidate)) && id === "website-structure")
+        ((userInfo || concealedAddress.test(candidate) || /%2e/i.test(candidate)) && id === "website-structure")
     );
   });
   const text = bounded.normalize("NFKC").toLowerCase()
@@ -181,7 +182,7 @@ export function reviewMessage(value) {
     .replace(/\bs\.\s*s\.\s*n\.?/g, "ssn")
     .replace(/\bi\.\s*d\.?/g, "id")
     .replace(/\b(?:example of (?:scam wording|a scam)|training example|practice script|educational example)[^.!?\n"“]{0,80}["“][^"”\n]{1,500}["”]/g, " ")
-    .replace(linkWording, " ");
+    .replace(linkWording, " link ");
   const contexts = text
     .split(/[!?;\n]+|\.(?!\d)|,\s*(?=please\b)|\b(?:but|however|instead)\b/)
     .map((part) => part.replace(/[^\p{L}\p{N}'$.]+/gu, " ").trim());
@@ -208,9 +209,10 @@ export function reviewMessage(value) {
     });
   };
   const spanish = spanishWarningIds(text);
+  const contextual = contextualSignalIds(text);
   const wordingFindings = [...messageRules, ...additionalMessageRules].flatMap((rule) => {
     const { id, title, guidance, priority, question, source, category } = rule;
-    if (contextualMatches(rule)) return [classifyFinding({ id, title, guidance, priority, question, source, category })];
+    if (contextualMatches(rule) || contextual.has(id)) return [classifyFinding({ id, title, guidance, priority, question, source, category })];
     if (spanish.has(id)) return [classifyFinding({ id, title, guidance, priority, question,
       source: id === "enrollment" ? source : spanishWarningSource, category })];
     return [];

@@ -149,3 +149,33 @@ test("disguised and equivalent Unicode hostnames produce stable local warnings",
   assert.equal(reviewWebsite("https://bücher.example.invalid").findings.at(-1).priority, false);
   assert.deepEqual(websiteIds("https://medicate.example.invalid"), []);
 });
+
+test("connects indirect wording with a concrete risk, without flagging routine confirmations", () => {
+  const additional = [
+    ["Read back the letters beside your name on the red, white and blue card.", "personal-information"],
+    ["Your new plan starts tomorrow. Calling us counted as your consent.", "enrollment"],
+    ["The plan statement lists three clinic visits. Nobody came to the house.", "unexpected-charges"],
+    ["Nosso escritório é a autoridade federal do Medicare.", "government"],
+    ["Lea las letras en la tarjeta tricolor para completar el registro.", "personal-information"],
+    ["Repita o código de acesso que apareceu no celular.", "personal-information"],
+  ];
+  for (const [text, id] of additional) assert.ok(messageIds(text).includes(id), text);
+  for (const text of [
+    "Your replacement Medicare card is on its way, as you requested.",
+    "Nunca diga el código de acceso que llegó a su celular.",
+    "Your plan statement is ready. If you see a charge you do not recognize, call the plan.",
+  ]) assert.deepEqual(messageIds(text), [], text);
+});
+
+test("checks newly supported address disguises, without echoing them", () => {
+  for (const value of [
+    "https%3A%2F%2Fmedicare.gov.example.test",
+    "medicare{dot}gov.example.test",
+    "medicare%2egov.example.test",
+  ]) {
+    assert.deepEqual(websiteIds(value), ["website-structure", "website-lookalike"]);
+    const result = reviewMessage("The notice points to " + value + ".");
+    assert.ok(result.some(({ id }) => id === "website-structure"));
+    assert.ok(!JSON.stringify(result).includes(value));
+  }
+});

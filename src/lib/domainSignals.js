@@ -8,12 +8,13 @@ const confusables = {
 const knownTerms = /(?:medic[4a]r[e3]|med1care|medlcare|medicaer|medcar[e3]|medcare|medicare|medicaid|hhs[.-]|cms[.-]|ssa[.-]|social[-.]?security|(?:^|[.-])gov(?:t)?[.-])/;
 const commonWords = new Set(["medicate", "medicare", "medicaid"]);
 
-export const concealedAddress = /^hxxps?(?::|\[:\])\/\/|^https?\[:\]\/\/|(?:\[\.\]|\(\.\)|\[dot\]|\(dot\))/i;
+export const concealedAddress = /^hxxps?(?::|\[:\])\/\/|^https?(?:\[:\]\/\/|(?::|%3a)%2f%2f)|(?:\[\.\]|\(\.\)|\[dot\]|\(dot\)|\{dot\})/i;
 
 export function restoreAddress(value) {
   return value.replace(/^hxxp(s?)/i, "http$1")
     .replace(/^https?(?:\s*\[:\]\s*|\s+:\s*)(?=\/\/)/i, (prefix) => prefix.match(/^https?/i)[0] + ":")
-    .replace(/\[\.\]|\(\.\)|\[dot\]|\(dot\)/gi, ".");
+    .replace(/^(https?)(?::|%3a)%2f%2f/i, "$1://")
+    .replace(/\[\.\]|\(\.\)|\[dot\]|\(dot\)|\{dot\}/gi, ".");
 }
 
 function withinOneEdit(word, target) {
