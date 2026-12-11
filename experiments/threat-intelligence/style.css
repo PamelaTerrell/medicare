@@ -1,0 +1,43 @@
+:root {
+  color: #182f46;
+  background: #f4f9fc;
+  font: 112.5%/1.55 system-ui, sans-serif;
+}
+body { margin: 0; }
+main { max-width: 46rem; margin: auto; padding: 1rem; }
+header, section { padding: clamp(1rem, 3vw, 2rem); margin: 1rem 0; border-radius: 1rem; }
+header { background: #16324f; color: #fff; }
+header a { color: #fff; }
+h1, h2 { line-height: 1.18; }
+h1 { margin: 0.25em 0; font-size: clamp(2rem, 7vw, 3.2rem); }
+h2 { margin: 0 0 0.6em; }
+.publisher { font-size: 0.9rem; margin: 0; }
+section { background: #fff; border: 1px solid #b3c9d9; }
+label { display: block; margin-top: 0.8rem; font-weight: 650; }
+input[type="text"], select {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  padding: 0.65rem;
+  color: #182f46;
+  background: #fff;
+  border: 1px solid #587284;
+  border-radius: 0.4rem;
+}
+.checkbox { display: flex; align-items: center; gap: 0.65rem; min-height: 44px; }
+.checkbox input { flex: none; inline-size: 1.15rem; block-size: 1.15rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+button {
+  color: #fff;
+  background: #1746a2;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.55rem 0.8rem;
+  min-height: 44px;
+  border: 1px solid #1746a2;
+  border-radius: 0.45rem;
+}
+button:disabled { opacity: 0.65; }
+#clear { color: #182f46; background: #fff; }
+:focus-visible { outline: 3px solid #b85413; outline-offset: 3px; }
+footer { padding-inline: 1rem; }
