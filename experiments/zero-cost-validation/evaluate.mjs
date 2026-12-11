@@ -3,11 +3,19 @@ import { mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import * as candidate from "../../src/lib/checker.js";
-import { cases } from "./holdout.mjs";
+
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const baselineRefs = { production: "6a9a66d", checkpoint: "d4b8652" };
+const suites = {
+  "zero-cost": { fixture: "./holdout.mjs", refs: { production: "6a9a66d", checkpoint: "d4b8652", candidate: "5d55169" } },
+  transformation: { fixture: "../transformation-validation/holdout.mjs",
+    refs: { production: "6a9a66d", checkpoint: "31317d2", candidate: "eb3f170" } },
+};
+const selected = process.argv[2] ?? "zero-cost";
+if (!Object.hasOwn(suites, selected)) throw new Error("Choose zero-cost or transformation");
+const { fixture, refs } = suites[selected];
+const { cases } = await import(fixture);
+const checkerFreeze = refs.candidate;
 const labels = [
   "personal-information", "card-replacement", "enrollment", "unexpected-charges",
   "government", "suspicious-sign-in", "benefits-claim", "website-structure",
@@ -59,7 +67,7 @@ function evaluate(checker) {
 }
 
 const reports = {};
-for (const [name, ref] of Object.entries(baselineRefs)) {
+for (const [name, ref] of Object.entries(refs)) {
   const dir = await mkdtemp(join(tmpdir(), "mbys-zero-baseline-"));
   try {
     const archive = execFileSync("git", ["archive", ref, "package.json", "src/lib", "src/data"], { cwd: root });
@@ -71,5 +79,4 @@ for (const [name, ref] of Object.entries(baselineRefs)) {
     await rm(dir, { recursive: true, force: true });
   }
 }
-reports.candidate = evaluate(candidate);
-console.log(JSON.stringify({ sampleSize: cases.length, checkerFreeze: "5d55169", ...reports }, null, 2));
+console.log(JSON.stringify({ sampleSize: cases.length, checkerFreeze, ...reports }, null, 2));

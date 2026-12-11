@@ -55,6 +55,8 @@ export default function CheckBeforeYouSwitch() {
   );
   const questions = [...new Set(findings.map(({ question }) => question).filter(Boolean))];
   const needsImmediateAction = findings.some(({ priority }) => priority);
+  const checkedWebsite = Boolean(values.website.trim());
+  const onlyWebsiteFindings = findings.every(({ id }) => id.startsWith("website-"));
   const hasInput = selectedCoverage.length > 0 || Object.entries(values).some(([field, value]) =>
     value.trim() && value !== emptyReview[field]
   );
@@ -289,8 +291,20 @@ export default function CheckBeforeYouSwitch() {
                   ? "Pause before responding. Use independently verified contact information."
                   : findings.length === 0
                     ? "The checker found no matching patterns. Verify the source and the offer independently before acting."
-                    : "Confirm the offer with the exact plan documents or an independent Medicare resource before acting."}
+                    : checkedWebsite && onlyWebsiteFindings
+                      ? "Find the organization’s website or phone number independently before signing in or sharing information."
+                      : "Confirm the offer with the exact plan documents or an independent Medicare resource before acting."}
               </p>
+              {checkedWebsite && (
+                <p className="mt-3 leading-7 text-[#415a70]">
+                  Website check: This tool reviewed the address itself. It did not access the site or check a live list of reported threats.
+                </p>
+              )}
+              {needsImmediateAction && (
+                <a href={officialResources.medicare.tel} className={`${linkStyle} mt-2 inline-flex min-h-11 items-center`}>
+                  Call 1-800-MEDICARE to verify
+                </a>
+              )}
               {findings.length > 0 && (
                 <div className="mt-5 grid gap-4 md:grid-cols-2 print:block">
                   {findings.map((finding) => (
