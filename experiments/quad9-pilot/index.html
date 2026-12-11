@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://dns.quad9.net/dns-query; base-uri 'none'; form-action 'none'">
+  <link rel="stylesheet" href="./style.css">
+  <title>Website host check demo | Medicare Before You Switch</title>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="publisher">Medicare Before You Switch · Stabile USA</p>
+    <h1>Website host check demo</h1>
+    <p>Try a fictional Medicare message with a fixed test hostname. Get immediate help without doing a check.</p>
+    <p><a href="tel:+18006334227">Call 1-800-MEDICARE</a> · <a href="/already-shared-information">Steps after sharing information</a></p>
+  </header>
+  <section aria-labelledby="private-heading">
+    <h2 id="private-heading">Private Quick Check</h2>
+    <label for="sample">Test example</label>
+    <select id="sample"><option value="blocked">Quad9 block example</option></select>
+    <p id="sample-message"></p>
+    <div id="local-result" role="status"></div>
+    <p><a href="/check-before-you-switch">Use the private checker with your own message or address</a></p>
+  </section>
+  <section aria-labelledby="lookup-heading">
+    <h2 id="lookup-heading">Optional live hostname check</h2>
+    <p id="disclosure">Quad9 receives the exact test hostname shown here and sees the connection's IP address. Quad9 says it does not record users' IP addresses. The lookup sends only the selected hostname. A hostname lookup cannot tell whether a specific page or message is legitimate.</p>
+    <p><strong>Hostname sent to Quad9</strong> <output id="name" for="sample"></output></p>
+    <label class="checkbox"><input type="checkbox" id="consent" aria-describedby="disclosure" disabled> I agree to send this test hostname to Quad9.</label>
+    <div class="buttons">
+      <button type="button" id="check" disabled>Check hostname with Quad9</button>
+      <button type="button" id="cancel" hidden>Cancel check</button>
+    </div>
+    <p id="remote-result" role="status" aria-atomic="true">No lookup run.</p>
+    <noscript><p>Enable JavaScript to use the demo. You can still call Medicare directly.</p></noscript>
+  </section>
+</main>
+</body>
+</html>
