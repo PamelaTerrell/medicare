@@ -198,7 +198,7 @@ export default function HelpfulExtrasVsRealTradeoffs() {
             CMS finalized 2027 requirements for plans to post their eligibility criteria for
             Special Supplemental Benefits for the Chronically Ill. For benefits administered
             through debit cards, the rule requires checks for covered products or services at
-            the point of sale and limits cards to the applicable plan year.
+            the point of sale and limits the benefits available through the card to the applicable plan year.
           </p>
           <p className="mt-4">
             <a className="font-semibold text-[#1d4ed8] underline" href="https://www.cms.gov/newsroom/fact-sheets/contract-year-2027-medicare-advantage-part-d-final-rule">CMS’s finalized 2027 supplemental-benefit rules</a>

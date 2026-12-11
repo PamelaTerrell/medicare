@@ -301,7 +301,11 @@ export default function OriginalMedicareVsMedicareAdvantage() {
             </div>
             <div>
               <dt className="font-bold text-[#16324f]">When Medicare is new to you</dt>
-              <dd>Initial Enrollment Period rights depend on when your Parts A and B coverage starts.</dd>
+              <dd>
+                If you join a Medicare Advantage plan during your Initial Enrollment Period, you can
+                switch to another Medicare Advantage plan or return to Original Medicare within the
+                first three months you have Medicare Part A and Part B.
+              </dd>
             </div>
             <div>
               <dt className="font-bold text-[#16324f]">Special Enrollment Periods</dt>

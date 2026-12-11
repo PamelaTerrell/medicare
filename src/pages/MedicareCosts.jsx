@@ -160,8 +160,9 @@ export default function MedicareCosts() {
           </p>
           <p className="mt-3 leading-relaxed text-[#35536a]">
             Dual Eligible Special Needs Plans are a type of Medicare Advantage plan. Beginning in 2027,
-            certain plans require enrollment in an affiliated Medicaid managed care organization. Check
-            your Medicaid eligibility and the plan’s exact criteria before changing either coverage.
+            certain plans limit new enrollment to people who are enrolled in, or are signing up for,
+            an affiliated Medicaid managed care plan. Check your Medicaid eligibility and the plan’s
+            exact criteria before changing either coverage.
           </p>
           <p className="mt-3">
             <a className={resourceLink} href="https://www.medicaid.gov/medicaid/eligibility-policy/seniors-medicare-and-medicaid-enrollees">Medicaid help for Medicare enrollees</a>
