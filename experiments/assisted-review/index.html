@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="./style.css">
+  <title>Assisted review research lab</title>
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="publisher">Medicare Before You Switch · Stabile USA</p>
+    <h1>Assisted review research lab</h1>
+    <p>Try a sample message. This preview simulates an optional review in your browser. No outside provider receives anything.</p>
+    <p><a href="tel:+18006334227">Call 1-800-MEDICARE</a> or <a href="/already-shared-information">get help after sharing information</a>.</p>
+  </header>
+  <section aria-labelledby="quick-title">
+    <h2 id="quick-title">Private Quick Check</h2>
+    <label for="sample">Fictional example</label>
+    <select id="sample">
+      <option value="card">Medicare card and verification code</option>
+      <option value="spanish">Spanish account message</option>
+      <option value="benefits">Retiree coverage promise</option>
+    </select>
+    <label for="message">Message wording</label>
+    <p id="privacy">Use fictional text. Keep names, addresses, health information and account details out of the lab.</p>
+    <textarea id="message" rows="5" maxlength="2400" aria-describedby="privacy" autocomplete="off" spellcheck="false"></textarea>
+    <div class="buttons">
+      <button type="button" id="quick">Run quick check</button>
+      <button type="button" id="prepare">Prepare optional review</button>
+    </div>
+    <div id="quick-results" role="status"></div>
+  </section>
+  <section aria-labelledby="optional-title" id="optional" hidden>
+    <h2 id="optional-title">Review the exact wording</h2>
+    <p id="disclosure">A future connected version would send the text shown here to the named provider, under its disclosed retention terms. Automatic removal can miss sensitive details. Remove anything private. The current preview runs a local simulation.</p>
+    <label for="reviewed">Text to review</label>
+    <textarea id="reviewed" rows="5" maxlength="2400" aria-describedby="disclosure" autocomplete="off" spellcheck="false"></textarea>
+    <label class="checkbox"><input type="checkbox" id="consent"> I reviewed this exact text and choose to run the local simulation.</label>
+    <div class="buttons">
+      <button type="button" id="assist" disabled>Run assisted simulation</button>
+      <button type="button" id="cancel">Cancel and clear review</button>
+    </div>
+    <p id="review-status" role="status"></p>
+    <div id="assist-results" role="status"></div>
+  </section>
+</main>
+</body>
+</html>
