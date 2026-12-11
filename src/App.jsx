@@ -25,14 +25,8 @@ export default function App({ initialRoute }) {
     }
     countedVisit.current = true;
 
-    const counter = document.createElement("iframe");
-    counter.hidden = true;
-    counter.title = "Aggregate homepage traffic";
-    counter.setAttribute("sandbox", "allow-scripts");
-    counter.referrerPolicy = "no-referrer";
-    counter.src = "/traffic-counter";
-    document.body.append(counter);
-    return () => counter.remove();
+    const counter = new Worker("/traffic-counter.js", { type: "module" });
+    return () => counter.terminate();
   }, [initialRoute.path, pathname]);
 
   return (

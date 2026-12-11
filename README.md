@@ -30,7 +30,7 @@ npm audit --omit=dev
 
 The checker has no application API or remote lookups. Checker content and URLs stay in React state, and print results contain general findings. The tools create no cookies or browser storage. External resource links are fixed. Stripe opens the existing voluntary support page directly.
 
-Vercel Web Analytics counts direct homepage visits through a sandboxed document. It receives a fixed homepage URL and browser connection metadata. The document receives no referrer or visitor input, uses no custom events, and sends only to the same-origin page-view endpoint. Global Privacy Control and Do Not Track suppress the counter. The analytics document is excluded from the sitemap and search indexing. When changing the integration, verify the hosted POST body and headers in a clean browser and confirm that checker and checklist interactions create no requests.
+Vercel Web Analytics counts direct homepage visits through a dedicated worker with its own connection policy. The worker receives no page content, referrer, or visitor input. It sends a fixed homepage URL and browser connection metadata to the same-origin page-view endpoint. Global Privacy Control and Do Not Track suppress the counter. When changing the integration, verify the hosted POST body and headers in a clean browser and confirm that checker and checklist interactions create no requests.
 
 The checker explains patterns and offers independently verified next steps. It neither confirms an advertisement, sender, address, or plan nor determines eligibility. Link filtering and phrase matching have limits. Keep high-risk rules covered by both positive examples and benign or protective examples.
 

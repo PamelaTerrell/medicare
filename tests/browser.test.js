@@ -40,31 +40,29 @@ test("homepage measurement is isolated from the checker and respects browser pri
   const context = await browser.newContext();
   try {
     const page = await context.newPage();
-    const frameResponse = page.waitForResponse((response) => response.url() === origin + "/traffic-counter");
+    await context.addCookies([{ name: "synthetic-cookie", value: "synthetic-value", url: origin }]);
+    const workerResponse = page.waitForResponse((response) => response.url() === origin + "/traffic-counter.js");
     const measurement = page.waitForRequest((request) => request.url() === origin + "/_vercel/insights/view");
     const home = await page.goto(origin + "/?token=synthetic-landing-token");
     assert.match(home.headers()["content-security-policy"], /connect-src 'none'/);
+    assert.match(home.headers()["content-security-policy"], /worker-src 'self'/);
     assert.equal(home.headers()["referrer-policy"], "no-referrer");
-    const frame = page.locator('iframe[title="Aggregate homepage traffic"]');
-    assert.equal(await frame.getAttribute("sandbox"), "allow-scripts");
-    assert.equal(await frame.getAttribute("referrerpolicy"), "no-referrer");
-    const response = await frameResponse;
+    const response = await workerResponse;
     assert.equal(response.status(), 200);
-    assert.match(response.headers()["x-robots-tag"], /noindex/);
-    assert.match(response.headers()["content-security-policy"], /sandbox allow-scripts/);
-    assert.equal(response.request().headers().referer, undefined);
-    assert.equal(new URL(response.url()).search, "");
+    assert.match(response.headers()["content-security-policy"], /connect-src 'self', connect-src .*\/_vercel\/insights\/view/);
+    assert.equal((await response.request().allHeaders()).referer ?? "", "");
     const view = await measurement;
     assert.equal(view.method(), "POST");
     assert.deepEqual(JSON.parse(view.postData()), { o: origin + "/", dp: "/" });
     assert.equal((await view.allHeaders()).referer ?? "", "");
+    assert.equal((await view.allHeaders()).cookie, undefined);
+
     await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Check an ad" }).click();
     await page.waitForURL(origin + "/check-before-you-switch");
-    await frame.waitFor({ state: "detached" });
     const checker = await page.reload();
     assert.match(checker.headers()["content-security-policy"], /connect-src 'none'/);
-    assert.doesNotMatch(checker.headers()["content-security-policy"], /frame-src/);
-    assert.equal(await frame.count(), 0);
+    assert.match(checker.headers()["content-security-policy"], /worker-src 'none'/);
+    assert.equal(page.workers().length, 0);
   } finally {
     await context.close();
   }
@@ -75,11 +73,16 @@ test("homepage measurement is isolated from the checker and respects browser pri
       await page.addInitScript(({ signal, value }) => {
         Object.defineProperty(navigator, signal, { value });
       }, { signal, value });
+      const counterRequests = [];
+      page.on("request", (request) => {
+        if (request.url().includes("/traffic-counter.js") || request.url().includes("/_vercel/insights/view")) {
+          counterRequests.push(request.url());
+        }
+      });
       await page.goto(origin + "/");
-      // A client-side link confirms hydration before checking that the counter was skipped.
       await page.getByRole("navigation", { name: "Main", exact: true }).getByRole("link", { name: "Check an ad" }).waitFor();
       await page.waitForLoadState("networkidle");
-      assert.equal(await page.locator('iframe[title="Aggregate homepage traffic"]').count(), 0);
+      assert.deepEqual(counterRequests, []);
     } finally {
       await page.close();
     }
