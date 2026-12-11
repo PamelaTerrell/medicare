@@ -93,9 +93,7 @@ test("flags misleading URL structures, malformed addresses, and HTTP", () => {
 
   for (const url of [
     "https://medicare.gov@example.org",
-    "https://medicare.gov/private?access=PRIVATE-EXAMPLE-SENTINEL",
     "https://medicare.gov:8443",
-    "https://medicare.gov?",
     "https://127.0.0.1",
     "https://[::1]",
     "https://%6dedicare.gov",
@@ -104,6 +102,13 @@ test("flags misleading URL structures, malformed addresses, and HTTP", () => {
     assert.ok(!websiteIds(url).includes("website-official"), url);
   }
   assert.deepEqual(websiteIds("http://medicare.gov"), ["website-http"]);
+  for (const url of [
+    "https://medicare.gov/private?access=PRIVATE-EXAMPLE-SENTINEL",
+    "https://medicare.gov?",
+    "https://library.example/search?topic=medicare#notice",
+  ]) {
+    assert.deepEqual(websiteIds(url), ["website-address-detail"], url);
+  }
   assert.ok(!JSON.stringify(reviewWebsite("https://example.org/?key=PRIVATE-EXAMPLE-SENTINEL")).includes("PRIVATE-EXAMPLE-SENTINEL"));
 });
 
@@ -178,4 +183,22 @@ test("checks newly supported address disguises, without echoing them", () => {
     assert.ok(result.some(({ id }) => id === "website-structure"));
     assert.ok(!JSON.stringify(result).includes(value));
   }
+});
+
+
+test("delegation and login warnings depend on action or context, and educational language stays distinct", () => {
+  const warnings = [
+    ["Our agency is the federal Medicare Response Unit. Talk to our seller before you can keep coverage.", "government"],
+    ["Medicare appointed our private firm. You must transfer your account to continue this benefit.", "government"],
+    ["Su cuenta de Medicare quedó bloqueada. Abra este enlace de verificación para validar el acceso.", "suspicious-sign-in"],
+    ["Somos a equipe federal de revisão do Medicare. Você precisa falar com nossa equipe.", "government"],
+    ["A sequência no cartão vermelho, branco e azul precisa ser conferida. Dite as letras e números.", "personal-information"],
+  ];
+  for (const [text, id] of warnings) assert.ok(messageIds(text).includes(id), text);
+  for (const text of [
+    "If a message says your account was suspended, leave its verification link alone.",
+    "Si alguien dice representar a la oficina federal de Medicare, cuelgue y compruebe el número.",
+    "Um golpista pode dizer que trabalha para uma equipe federal de revisão do Medicare.",
+  ]) assert.deepEqual(messageIds(text), [], text);
+  assert.ok(messageIds("If a message says to use an unknown link, verify independently. However, send us your Medicare number now.").includes("personal-information"));
 });

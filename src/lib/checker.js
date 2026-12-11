@@ -1,5 +1,5 @@
 import { officialResources } from "../data/officialResources.js";
-import { contextualSignalIds } from "./contextualSignals.js";
+import { contextualSignalIds, educationalScenario } from "./contextualSignals.js";
 import { additionalMessageRules, classifyFinding } from "./phase2Checks.js";
 import { concealedAddress, resemblesGovernment, restoreAddress } from "./domainSignals.js";
 import { spanishWarningIds, spanishWarningSource } from "./spanishSignals.js";
@@ -185,7 +185,8 @@ export function reviewMessage(value) {
     .replace(linkWording, " link ");
   const contexts = text
     .split(/[!?;\n]+|\.(?!\d)|,\s*(?=please\b)|\b(?:but|however|instead)\b/)
-    .map((part) => part.replace(/[^\p{L}\p{N}'$.]+/gu, " ").trim());
+    .map((part) => part.replace(/[^\p{L}\p{N}'$.]+/gu, " ").trim())
+    .filter((part) => !educationalScenario.test(part.normalize("NFKD").replace(/\p{Mark}/gu, "")));
   const educationalQuote = /\b(?:training|workshop|(?:sample|practice|educational) (?:script|example)|news report|lesson)\b[^.!?\n]{0,90}[:“"]/.test(text);
   const requestedCard = /\bi (?:ordered|requested|asked for) (?:a |my )?(?:replacement |new )?medicare card\b/.test(text);
   const contextualMatches = (rule) => {
@@ -208,7 +209,7 @@ export function reviewMessage(value) {
         rule.matches(pair);
     });
   };
-  const spanish = spanishWarningIds(text);
+  const spanish = spanishWarningIds(contexts.join(". "));
   const contextual = contextualSignalIds(text);
   const wordingFindings = [...messageRules, ...additionalMessageRules].flatMap((rule) => {
     const { id, title, guidance, priority, question, source, category } = rule;
@@ -274,16 +275,22 @@ export function reviewWebsite(value) {
   }
 
   const findings = [];
-  const unusualStructure = concealed || url.username || url.password || url.port || /[?#]/.test(input) ||
-    url.pathname !== "/" || /[%@]/.test(authority) || host.startsWith("[") || /^[\d.]+$/.test(host);
+  const unusualAuthority = concealed || url.port || /[%@]/.test(authority) || host.startsWith("[") || /^[\d.]+$/.test(host);
+  const extraAddressDetails = url.pathname !== "/" || /[?#]/.test(input);
 
-  if (unusualStructure) {
+  if (unusualAuthority) {
     findings.push({
       id: "website-structure",
-      title: concealed ? "Website address uses disguised punctuation or spelling" : "Website contains more than a public hostname",
+      title: concealed ? "Website address uses disguised punctuation or spelling" : "Website contains unusual address details",
       guidance: concealed
         ? "Someone may disguise an address to keep it from opening automatically. A disguised address cannot verify who sent it. Use a trusted public website you found independently."
-        : "An address can contain a path, sign-in details, private codes, a nonstandard port, or an address made of numbers. Use the plain public domain here and open an official website from an independent source.",
+        : "The address includes disguise or unusual details in the website name or sign-in section. Find the organization’s public website independently before signing in or sharing information.",
+    });
+  } else if (extraAddressDetails) {
+    findings.push({
+      id: "website-address-detail",
+      title: "Website name includes a page or other details",
+      guidance: "Paths and search parameters are common. Check the public website name separately, and leave out any private codes or sign-in details.",
     });
   }
 
@@ -307,7 +314,7 @@ export function reviewWebsite(value) {
         ? "A public agency’s name can appear inside another organization’s domain. Independently open the official address, such as Medicare.gov or SSA.gov, before sharing information."
         : "Many international domain names are legitimate. Similar-looking characters can still make an address difficult to verify, so use the organization’s independently published website.",
     });
-  } else if (official && !unusualStructure && url.protocol === "https:") {
+  } else if (official && !unusualAuthority && !extraAddressDetails && url.protocol === "https:") {
     findings.push({
       id: "website-official",
       title: "Hostname is under a recognized government domain",
