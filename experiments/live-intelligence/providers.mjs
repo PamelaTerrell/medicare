@@ -110,7 +110,8 @@ export function parseModel(name, response) {
   return { raw, complete, model, usage };
 }
 
-export async function send(request, transport = fetch) {
+export async function send(request, transport) {
+  if (!transport || transport === globalThis.fetch) throw new Error("Live research disabled");
   const start = performance.now();
   const latency = () => Math.round(performance.now() - start);
   try {

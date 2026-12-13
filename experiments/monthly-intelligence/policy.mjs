@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { assessmentCases } from "../live-intelligence/independent.mjs";
 import { providers, webRiskCases } from "../live-intelligence/providers.mjs";
 
-export const monthlyMaximumCents = 1000;
+export const monthlyMaximumCents = 0;
+// Historical simulation limit only. Never authorizes a payment.
 export const pilotMaximumCents = 800;
 export const monthApproval = "approved-dedicated-key-no-auto-reload";
 export const privatePilotRoot = join(homedir(), ".medicare-monthly-intelligence-v1");

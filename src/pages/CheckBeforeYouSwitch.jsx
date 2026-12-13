@@ -278,7 +278,7 @@ export default function CheckBeforeYouSwitch() {
             What to verify
           </h2>
           <p className="mt-2 max-w-3xl leading-7 text-[#415a70]">
-            Findings describe warning signs, claims to verify, and coverage questions. The tool cannot verify a sender, plan, or individual eligibility. It checks website structure without visiting the address or using a reputation database.
+            This checker can miss impersonation and unauthorized plan changes. It cannot confirm who contacted you, what you qualify for, or whether a website is safe. It checks website structure without visiting the address or using a reputation database.
           </p>
           {!hasInput && (
             <p className="mt-5 rounded-xl bg-[#eef6fc] p-4">Fill in the tool above to begin.</p>
@@ -290,7 +290,7 @@ export default function CheckBeforeYouSwitch() {
                 {needsImmediateAction
                   ? "Pause before responding. Use independently verified contact information."
                   : findings.length === 0
-                    ? "The checker found no matching patterns. Verify the source and the offer independently before acting."
+                    ? "The checker found no matching patterns. It can miss scams, including indirect requests for your Medicare number. Verify the source and the offer independently before acting."
                     : checkedWebsite && onlyWebsiteFindings
                       ? "Find the organization’s website or phone number independently before signing in or sharing information."
                       : "Confirm the offer with the exact plan documents or an independent Medicare resource before acting."}

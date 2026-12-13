@@ -58,3 +58,16 @@ test("preflight reports approved key presence and never sends requests or prints
     { env: { ...env, MEDICARE_PILOT_UTC_MONTH: "2000-01" }, encoding: "utf8" });
   assert.deepEqual(JSON.parse(expired).missing, ["openai"]);
 });
+
+test("old approvals cannot authorize live research during the pause", async () => {
+  const { monthlyMaximumCents } = await import("./policy.mjs");
+  const { send } = await import("../live-intelligence/providers.mjs");
+  assert.equal(monthlyMaximumCents, 0);
+  await assert.rejects(send({}), /Live research disabled/);
+  assert.throws(() => sendOnce({}), /Live research disabled/);
+  const script = fileURLToPath(new URL("./run.mjs", import.meta.url));
+  const env = { OPENAI_API_KEY: "fixture", MEDICARE_PILOT_UTC_MONTH: utcMonth(),
+    MEDICARE_PILOT_APPROVAL_OPENAI: monthApproval };
+  assert.throws(() => execFileSync(process.execPath, [script, "live", "openai"],
+    { env, stdio: "pipe" }), /Live research disabled/);
+});

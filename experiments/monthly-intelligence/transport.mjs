@@ -7,7 +7,8 @@ const paths = new Map([
   ["api.openai.com", "/v1/responses"],
 ]);
 
-export function sendOnce(spec, httpsRequest = request) {
+export function sendOnce(spec, httpsRequest) {
+  if (!httpsRequest || httpsRequest === request) throw new Error("Live research disabled");
   const url = new URL(spec.url);
   if (url.protocol !== "https:" || url.port || url.username || url.password || url.hash
     || paths.get(url.hostname) !== url.pathname || (url.hostname !== "webrisk.googleapis.com" && url.search)) {

@@ -10,6 +10,9 @@ if (!["preflight", "live"].includes(command) || new Set(selected).size !== selec
   || selected.some(name => !Object.hasOwn(monthlyProviders, name))) {
   throw new Error("Use preflight or live with distinct supported providers");
 }
+if (command === "live" && monthlyMaximumCents === 0) {
+  throw new Error("Live research disabled. New owner approval and code review required.");
+}
 const month = utcMonth();
 const authorized = getAuthorizedProviders(selected, process.env, month);
 const missing = selected.filter(name => !authorized.includes(name));
@@ -17,7 +20,7 @@ const plannedCents = selected.reduce((sum, name) => {
   const { reserveCents, fixtures } = monthlyProviders[name];
   return sum + reserveCents * fixtures.length;
 }, 0);
-if (plannedCents > pilotMaximumCents) throw new Error("Pilot policy exceeds its shared monthly ceiling");
+if ((command === "live" && plannedCents > monthlyMaximumCents) || plannedCents > pilotMaximumCents) throw new Error("Pilot policy exceeds its shared monthly ceiling");
 
 if (command === "preflight" || missing.length) {
   console.log(JSON.stringify({

@@ -205,6 +205,7 @@ test("fraud center offers immediate help and leads to a private printable assess
     await page.waitForFunction(() => document.activeElement?.id === "checker-results-title");
     assert.match(await results.innerText(), /unexpected genetic testing offer/i);
     assert.match(await results.innerText(), /employer or retiree coverage may change/i);
+    assert.match(await results.innerText(), /can miss impersonation and unauthorized plan changes/i);
     assert.match(await results.innerText(), /without visiting the address or using a reputation database/i);
     assert.match(await results.getByRole("link", { name: /HHS-OIG genetic testing fraud alert/i }).getAttribute("href"), /^https:\/\/(www\.)?oig\.hhs\.gov\//);
     assert.doesNotMatch(await results.innerText(), new RegExp(marker));
